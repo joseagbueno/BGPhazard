@@ -1,5 +1,5 @@
-#' Plots for the Hazard and Survival Funcion Estimates for the Bayesian
-#' non-parametric Markov gamma model with covariates in survival analysis.
+#' Plots for the Hazard and Survival Function Estimates for the Bayesian
+#' non-parametric Markov gamma model with covariates in survival analysis
 #' 
 #' Plots the resulting hazard function along with the survival function
 #' estimate defined by the Markov gamma process with covariates (Nieto-Barajas,
@@ -36,20 +36,22 @@
 #' processes for modelling hazard rates. \emph{Scandinavian Journal of
 #' Statistics} \strong{29}: 413-424.
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
-#'    # ## Example 1
-#'    #  data(leukemiaFZ)
-#'    #  leukemia1 <- leukemiaFZ
-#'    #  leukemia1$wbc <- log(leukemiaFZ$wbc)
-#'    #  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
-#'    #  CGaPloth(CGEX1)
-#' 
-#' 
-#' 
+#'
+#' \donttest{
+#' ## Example 1
+#'  data(leukemiaFZ)
+#'  leukemia1 <- leukemiaFZ
+#'  leukemia1$wbc <- log(leukemiaFZ$wbc)
+#'  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
+#'  CGaPloth(CGEX1)
+#' }
+#'
+#'
+#'
 #' @export CGaPloth
 CGaPloth <-
   function(M, new_obs = NULL, type.h= "segment", coxSurv = T, intervals = T,

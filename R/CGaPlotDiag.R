@@ -21,21 +21,25 @@
 #' - Nieto-Barajas, L. E. & Walker, S. G. (2002). Markov beta and gamma
 #' processes for modelling hazard rates. \emph{Scandinavian Journal of
 #' Statistics} \strong{29}: 413-424.
+#' @return Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+#' autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
 #' @examples
-#' 
-#' 
+#'
+#'
 #'  
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' #  data(leukemiaFZ)
-#' #  leukemia1 <- leukemiaFZ
-#' #  leukemia1$wbc <- log(leukemiaFZ$wbc)
-#' #  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 1000, thinning = 1)
-#' #  CGaPlotDiag(CGEX1,variable="Theta",pos=1)
-#' 
-#' 
-#' 
+#' \donttest{
+#'  data(leukemiaFZ)
+#'  leukemia1 <- leukemiaFZ
+#'  leukemia1$wbc <- log(leukemiaFZ$wbc)
+#'  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
+#'  CGaPlotDiag(CGEX1,variable="Theta",pos=1)
+#' }
+#'
+#'
+#'
 #' @export CGaPlotDiag
 CGaPlotDiag <-
   function(M, variable = "Lambda", pos = 1) {

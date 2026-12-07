@@ -1,5 +1,5 @@
 #' Diagnostics plots for Lambda, Theta, Delta,
-#' U, C, Pi, Z and Epsilon. Hazard function, cure proportion and cure time for the median observation.
+#' U, C, Pi, Z and Epsilon. Hazard function, cure proportion and cure time for the median observation
 #' 
 #' Diagnostic plots for hazard rate (Lambda), regression parameters for the
 #' hazard (Theta), regression parameters for the cure rate (Delta), latent
@@ -22,29 +22,33 @@
 #' cure rate model with an unknown threshold. \emph{Scandinavian Journal of
 #' Statistics}, \strong{35(3)}, 540-556.
 #' https://doi.org/10.1111/j.1467-9469.2007.00589.x
+#' @return Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+#' autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' # data(BMTKleinbook)
-#' # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
-#' #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#' #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
-#' #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
-#' #                        var.delta.str = .1, var.theta.str = 1,
-#' #                        var.delta.ini = 100, var.theta.ini = 100,
-#' #                        iterations = 100, burn.in = 10, thinning = 1)
-#' # CCuPlotDiag(M = res, variable = "Z")
-#' # CCuPlotDiag(M = res, variable = "Pi.m")
-#' # CCuPlotDiag(M = res, variable = "Lambda", pos = 2)
-#' # CCuPlotDiag(M = res, variable = "U", pos = 4)
-#' 
-#' 
-#' 
-#' 
+#' \donttest{
+#' data(BMTKleinbook)
+#' res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
+#'                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
+#'                        var.delta.str = .1, var.theta.str = 1,
+#'                        var.delta.ini = 100, var.theta.ini = 100,
+#'                        iterations = 100, burn.in = 10, thinning = 1)
+#' CCuPlotDiag(M = res, variable = "Z")
+#' CCuPlotDiag(M = res, variable = "Pi.m")
+#' CCuPlotDiag(M = res, variable = "Lambda", pos = 2)
+#' CCuPlotDiag(M = res, variable = "U", pos = 4)
+#' }
+#'
+#'
+#'
+#'
 #' @export CCuPlotDiag
 CCuPlotDiag <-
   function(M, variable = "Lambda", pos = 1) {

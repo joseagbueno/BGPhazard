@@ -13,18 +13,20 @@
 #' @references See Geisser (1993); Gelfand, Dey, and Chang (1992); Dey, Chen,
 #' and Chang (1997); and Sinha and Dey (1997)
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Example 1
-#' #  data(gehan)
-#' #  timesG <- gehan$time[gehan$treat == "6-MP"]
-#' #  deltaG <- gehan$cens[gehan$treat == "6-MP"]
-#' #  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 3000)
-#' #  cpo(GEX1)
-#' 
-#' 
-#' 
+#' \donttest{
+#'  data(gehan)
+#'  timesG <- gehan$time[gehan$treat == "6-MP"]
+#'  deltaG <- gehan$cens[gehan$treat == "6-MP"]
+#'  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 100)
+#'  cpo(GEX1)
+#' }
+#'
+#'
+#'
 #' @export cpo
 cpo <- function(res){
   #Extraer variables necesarias para el cálculo de CPO

@@ -44,6 +44,13 @@
 #' @param thinning Integer. Factor by which the chain will be thinned. Thinning
 #' the Markov chain is to reducec autocorrelation.
 #' @param printtime Logical. If \code{TRUE}, prints out the execution time.
+#' @return A tibble in \code{tibble::enframe()} form: a \code{name} column and a list-column
+#' \code{value} holding \code{times}, \code{delta}, \code{type.t}, \code{tao} (the time partition),
+#' \code{K}, \code{t.unc} (uncensored times), \code{iterations} (retained iteration numbers),
+#' \code{simulations} (a tibble with the chains of Lambda, U, C and, when \code{type.c = 4}, Epsilon),
+#' \code{s} (grid of times where the survival function is evaluated), \code{acceptance}
+#' (acceptance rate of the Metropolis-Hastings step for C) and \code{S} (survival function on
+#' \code{s} for each iteration). Pass it to \code{\link{GaPloth}} and \code{\link{GaPlotDiag}}.
 #' @examples
 #' 
 #' 

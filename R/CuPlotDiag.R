@@ -18,29 +18,33 @@
 #' cure rate model with an unknown threshold. \emph{Scandinavian Journal of
 #' Statistics}, \strong{35(3)}, 540-556.
 #' https://doi.org/10.1111/j.1467-9469.2007.00589.x
+#' @return Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+#' autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' # data(crm3)
-#' # times<-crm3$times
-#' # delta<-crm3$delta
-#' # res <- CuMRes(times, delta, type.t = 2, 
-#' #                   K = 100, utao = seq(0, 10, 0.1), alpha = rep(1, 100  ), 
-#' #                   beta = rep(1, 100),c.r = rep(50, 99), 
-#' #                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
-#' # CuPlotDiag(M = res, variable = "Mu")
-#' # CuPlotDiag(M = res, variable = "Z")
-#' # CuPlotDiag(M = res, variable = "Pi")
-#' # CuPlotDiag(M = res, variable = "Lambda", pos = 2)
-#' # CuPlotDiag(M = res, variable = "U", pos = 4)
-#' # CuPlotDiag(M = res, variable = "C", pos = 3)
-#' 
-#' 
-#' 
+#' \donttest{
+#' data(crm3)
+#' times<-crm3$times
+#' delta<-crm3$delta
+#' res <- CuMRes(times, delta, type.t = 2, 
+#'                   K = 100, utao = seq(0, 10, 0.1), alpha = rep(1, 100  ), 
+#'                   beta = rep(1, 100),c.r = rep(50, 99), 
+#'                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
+#' CuPlotDiag(M = res, variable = "Mu")
+#' CuPlotDiag(M = res, variable = "Z")
+#' CuPlotDiag(M = res, variable = "Pi")
+#' CuPlotDiag(M = res, variable = "Lambda", pos = 2)
+#' CuPlotDiag(M = res, variable = "U", pos = 4)
+#' CuPlotDiag(M = res, variable = "C", pos = 3)
+#' }
+#'
+#'
+#'
 #' @export CuPlotDiag
 CuPlotDiag <-
   function(M, variable = "Lambda", pos = 1) {

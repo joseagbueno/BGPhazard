@@ -64,21 +64,31 @@
 #' 
 #' - Nieto-barajas, L. E. (2002). Discrete time Markov gamma processes and time
 #' dependent covariates in survival analysis. Statistics, 2-5.
+#' @return A tibble in \code{tibble::enframe()} form: a \code{name} column and a list-column
+#' \code{value} holding \code{times}, \code{delta}, \code{data} (the covariates), \code{covs.x},
+#' \code{covs.y}, \code{type.t}, \code{tao} (the time partition), \code{K}, \code{t.unc}
+#' (uncensored times), \code{iterations}, \code{burn.in}, \code{thinning}, \code{acceptance}
+#' (acceptance rates \code{a.d}, \code{a.th} and \code{a.c}), \code{simulations} (a tibble with the
+#' chains of the model parameters), \code{p} (number of hazard covariates), \code{s} (grid of times
+#' where the survival function is evaluated) and \code{S} (survival function on \code{s}).
+#' Pass it to \code{\link{CCuPloth}} and \code{\link{CCuPlotDiag}}.
 #' @examples
-#' 
-#' 
-#' 
-#' # data(BMTKleinbook)
-#'     # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
-#'     #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#'     #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
-#'     #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
-#'     #                        var.delta.str = .1, var.theta.str = 1,
-#'     #                        var.delta.ini = 100, var.theta.ini = 100,
-#'     #                        iterations = 100, burn.in = 10, thinning = 1)
-#' 
-#' 
-#' 
+#'
+#'
+#'
+#' \donttest{
+#' data(BMTKleinbook)
+#' res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
+#'                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
+#'                        var.delta.str = .1, var.theta.str = 1,
+#'                        var.delta.ini = 100, var.theta.ini = 100,
+#'                        iterations = 100, burn.in = 10, thinning = 1)
+#' }
+#'
+#'
+#'
 #' @export CCuMRes
 CCuMRes <-
   function(data, covs.x = names(data)[seq.int(3,ncol(data))], 

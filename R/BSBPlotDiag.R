@@ -6,6 +6,8 @@
 #' @param type A character indicating if the plot should be a traceplot or plot
 #'   the ergodic means.
 #'
+#' @return A \code{ggplot} object.
+#'
 #' @export
 #'
 #' @examples

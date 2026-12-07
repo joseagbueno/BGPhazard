@@ -34,25 +34,27 @@
 #' model with an unknown threshold. \emph{Scandinavian Journal of Statistics},
 #' \strong{35(3)}, 540-556. https://doi.org/10.1111/j.1467-9469.2007.00589.x
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' # data(crm3)
-#'     # times<-crm3$times
-#'     # delta<-crm3$delta
-#'     # res <- CuMRes(times, delta, type.t = 2, utao = seq(0, 10, 0.1),
-#'     #                   K = 100, alpha = rep(1, 100  ),
-#'     #                   beta = rep(1, 100),c.r = rep(50, 99),
-#'     #                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
-#'     # CuPloth(res, type.h = "segment",qn=.5, summary = T)
-#'     # CuPloth(res, type.h = "line",qn=.5)
-#' 
-#' 
-#' 
-#' 
+#' \donttest{
+#' data(crm3)
+#' times<-crm3$times
+#' delta<-crm3$delta
+#' res <- CuMRes(times, delta, type.t = 2, utao = seq(0, 10, 0.1),
+#'                   K = 100, alpha = rep(1, 100  ),
+#'                   beta = rep(1, 100),c.r = rep(50, 99),
+#'                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
+#' CuPloth(res, type.h = "segment",qn=.5, summary = T)
+#' CuPloth(res, type.h = "line",qn=.5)
+#' }
+#'
+#'
+#'
+#'
 #' @export CuPloth
 CuPloth <-
   function(M, type.h = "segment", intervals = T,

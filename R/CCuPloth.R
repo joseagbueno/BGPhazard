@@ -18,19 +18,11 @@
 #' @param confidence Numeric. Confidence level.
 #' @param summary Logical. If \code{TRUE}, a summary for the hazard and survival
 #' functions is returned as a tibble.
-#' @return  
-#' \item{SUM.h} {Numeric tibble. Summary for the mean, median, and a
-#' \code{confint / 100} confidence interval for each segment of the hazard
-#' function. If \code{summary = TRUE}}} 
-#' \item{SUM.S} {Numeric tibble. Summary for
-#' the mean, median, and a \code{confint / 100} confidence interval for a grid
-#' of the survival function. If \code{summary = TRUE}}
-#' @return \item{SUM.h}{Numeric tibble. Summary for the mean, median, and a
-#' \code{confint / 100} confidence interval for each segment of the hazard
-#' function. If \code{summary = TRUE}} \item{SUM.S}{Numeric tibble. Summary for
-#' the mean, median, and a \code{confint / 100} confidence interval for each
-#' segment of the survival function. If \code{summary = TRUE}}
-#' @seealso \link{CCuMRes},
+#' @return A list of \code{ggplot} objects: first the hazard-rate plots, then the
+#' survival-function plots. If \code{summary = TRUE}, the tibble of numeric summaries
+#' (mean, median and credible interval for each segment of the hazard function and for
+#' the survival function) is appended as a third element.
+#' @seealso \link{CCuMRes}
 #' @references - Nieto-Barajas, L. E. (2003). Discrete time Markov gamma
 #' processes and time dependent covariates in survival analysis. \emph{Bulletin
 #' of the International Statistical Institute 54th Session}. Berlin. (CD-ROM).
@@ -39,34 +31,36 @@
 #' model with an unknown threshold. \emph{Scandinavian Journal of Statistics},
 #' \strong{35(3)}, 540-556. https://doi.org/10.1111/j.1467-9469.2007.00589.x
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' # data(BMTKleinbook)
-#'     # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
-#'     #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#'     #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
-#'     #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
-#'     #                        var.delta.str = .1, var.theta.str = 1,
-#'     #                        var.delta.ini = 100, var.theta.ini = 100,
-#'     #                        iterations = 100, burn.in = 10, thinning = 1)
-#'     # 
-#'     # CCuPloth(res, type.h = "segment",qn=.5, summary = T)
-#'     # 
-#'     # new_obs <- tibble(tTransplant=c(0,0,0,0),
-#'     #                       hodgkin=c(0,1,0,1),
-#'     #                       karnofsky=c(90,90,60,60),
-#'     #                       waiting=c(36,36,36,36)
-#'     # )
-#'     # 
-#'     # ind <- CCuPloth(res, new_obs, qn = .5)
-#'     # ind
+#' \donttest{
+#' data(BMTKleinbook)
+#' res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
+#'                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
+#'                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
+#'                        var.delta.str = .1, var.theta.str = 1,
+#'                        var.delta.ini = 100, var.theta.ini = 100,
+#'                        iterations = 100, burn.in = 10, thinning = 1)
 #' 
+#' CCuPloth(res, type.h = "segment",qn=.5, summary = T)
 #' 
+#' new_obs <- tibble::tibble(tTransplant=c(0,0,0,0),
+#'                       hodgkin=c(0,1,0,1),
+#'                       karnofsky=c(90,90,60,60),
+#'                       waiting=c(36,36,36,36)
+#' )
 #' 
+#' ind <- CCuPloth(res, new_obs, qn = .5)
+#' ind
+#' }
+#'
+#'
+#'
 #' @export CCuPloth
 CCuPloth <-
   function(M, new_obs = NULL, type.h= "segment",qn = 0.5, intervals = T,

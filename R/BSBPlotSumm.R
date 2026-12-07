@@ -4,6 +4,8 @@
 #'   \code{\link{BSBHaz}}.
 #' @param variable A character indicating the variable to plot.
 #'
+#' @return A \code{ggplot} object.
+#'
 #' @export
 #'
 #' @examples

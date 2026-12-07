@@ -40,26 +40,34 @@
 #' @references - Nieto-Barajas, L. E. & Walker, S. G. (2002). Markov beta and
 #' gamma processes for modelling hazard rates. \emph{Scandinavian Journal of
 #' Statistics} \strong{29}: 413-424.
+#' @return A tibble in \code{tibble::enframe()} form: a \code{name} column and a list-column
+#' \code{value} holding \code{times}, \code{delta}, \code{tao} (the time partition), \code{K},
+#' \code{t.unc} (uncensored times), \code{iterations} (retained iteration numbers),
+#' \code{simulations} (a tibble with the chains of PI, U, C and, when \code{type.c = 4}, Epsilon),
+#' \code{s} (grid of times where the survival function is evaluated) and \code{S} (survival function
+#' on \code{s} for each iteration). Pass it to \code{\link{BePloth}} and \code{\link{BePlotDiag}}.
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' #  data(psych)
-#' #  timesP <- psych$time
-#' #  deltaP <- psych$death
-#' #  BEX1 <- BeMRes(timesP, deltaP, iterations = 3000, burn.in = 300, thinning = 1)
-#' 
+#' \donttest{
+#'  data(psych)
+#'  timesP <- psych$time
+#'  deltaP <- psych$death
+#'  BEX1 <- BeMRes(timesP, deltaP, iterations = 100, burn.in = 10, thinning = 1)
+#'
 #' ## Example 2
-#' #  data(gehan)
-#' #  timesG <- gehan$time[gehan$treat == "control"]
-#' #  deltaG <- gehan$cens[gehan$treat == "control"]
-#' #  BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
-#' 
-#' 
-#' 
+#'  data(gehan)
+#'  timesG <- gehan$time[gehan$treat == "control"]
+#'  deltaG <- gehan$cens[gehan$treat == "control"]
+#'  BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
+#' }
+#'
+#'
+#'
 #' @export BeMRes
 BeMRes <-
   function(times, delta = rep(1, length(times)), alpha = rep(0.0001, K), 

@@ -55,34 +55,43 @@
 #' - Nieto-Barajas, L. E. & Walker, S. G. (2002). Markov beta and gamma
 #' processes for modelling hazard rates. \emph{Scandinavian Journal of
 #' Statistics} \strong{29}: 413-424.
+#' @return A tibble in \code{tibble::enframe()} form: a \code{name} column and a list-column
+#' \code{value} holding \code{times}, \code{delta}, \code{data} (the covariates), \code{type.t},
+#' \code{tao} (the time partition), \code{K}, \code{t.unc} (uncensored times), \code{iterations},
+#' \code{burn.in}, \code{thinning}, \code{acceptance} (acceptance rates \code{a.th} and \code{a.c}),
+#' \code{simulations} (a tibble with the chains of Lambda, U, C, Theta and, when \code{type.c = 4},
+#' Epsilon), \code{p} (number of covariates), \code{s} (grid of times where the survival function
+#' is evaluated), \code{S} (survival function on \code{s}) and \code{S.m} (the same for the median
+#' observation). Pass it to \code{\link{CGaPloth}} and \code{\link{CGaPlotDiag}}.
 #' @examples
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' #  data(leukemiaFZ)
-#' #  leukemia1 <- leukemiaFZ
-#' #  leukemia1$wbc <- log(leukemiaFZ$wbc)
-#' #  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
-#' 
-#' ## Example 2. Refer to "Cox-gamma model example" section in package vignette for details.
-#' # SampWeibull <- function(n, a = 10, b = 1, beta = c(1, 1)) {
-#' #   M <- tibble(i = seq(n), x_i1 = runif(n), x_i2 = runif(n), 
-#' #               t_i = rweibull(n, shape = b, 
-#' #                                 scale = 1 / (a * exp(x_i1*beta[1] + x_i2*beta[2]))),
-#' #               c_i = rexp(n), delta = t_i > c_i,
-#' #               `min{c_i, d_i}` = min(t_i, c_i))
-#' #   return(M)
-#' # }
-#' #  dat <- SampWeibull(100, 0.1, 1, c(1, 1))
-#' #  dat <- dat %>% select(4,6,2,3) 
-#' #  CG <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
-#' #  CGaPloth(CG)
-#' 
-#' 
-#' 
+#' \donttest{
+#'  data(leukemiaFZ)
+#'  leukemia1 <- leukemiaFZ
+#'  leukemia1$wbc <- log(leukemiaFZ$wbc)
+#'  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
+#'
+#' ## Example 2. Simulated Weibull data. Refer to the Cox-gamma model example
+#' ## section in the package vignette for details.
+#' SampWeibull <- function(n, a = 10, b = 1, beta = c(1, 1)) {
+#'   x1 <- runif(n)
+#'   x2 <- runif(n)
+#'   t_i <- rweibull(n, shape = b, scale = 1 / (a * exp(x1 * beta[1] + x2 * beta[2])))
+#'   c_i <- rexp(n)
+#'   data.frame(time = pmin(t_i, c_i), delta = t_i < c_i, x1 = x1, x2 = x2)
+#' }
+#' dat <- SampWeibull(100, 0.1, 1, c(1, 1))
+#' CG <- CGaMRes(data = dat, K = 10, iterations = 100, thinning = 1)
+#' CGaPloth(CG)
+#' }
+#'
+#'
+#'
 #' @export CGaMRes
 CGaMRes <-
   function(data, type.t = 3, K = 5, utao = NULL, alpha = rep(0.01, K),

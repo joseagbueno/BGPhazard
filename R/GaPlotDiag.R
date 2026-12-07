@@ -17,30 +17,34 @@
 #' @references - Nieto-Barajas, L. E. & Walker, S. G. (2002). Markov beta and
 #' gamma processes for modelling hazard rates. \emph{Scandinavian Journal of
 #' Statistics} \strong{29}: 413-424.
+#' @return Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+#' autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
 #' @examples
-#' 
-#' 
+#'
+#'
 #'  
 #' ## Simulations may be time intensive. Be patient.
-#' 
+#'
 #' ## Example 1
-#' #  data(gehan)
-#' #  timesG <- gehan$time[gehan$treat == "6-MP"]
-#' #  deltaG <- gehan$cens[gehan$treat == "6-MP"]
-#' #  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 3000)
-#' #  GaPlotDiag(GEX1, variable = "Lambda", pos = 2)
-#' #  GaPlotDiag(GEX1, variable = "U", pos = 5)
-#' 
+#' \donttest{
+#'  data(gehan)
+#'  timesG <- gehan$time[gehan$treat == "6-MP"]
+#'  deltaG <- gehan$cens[gehan$treat == "6-MP"]
+#'  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 100)
+#'  GaPlotDiag(GEX1, variable = "Lambda", pos = 2)
+#'  GaPlotDiag(GEX1, variable = "U", pos = 5)
+#'
 #' ## Example 2
-#' #  data(leukemiaFZ)
-#' #  timesFZ <- leukemiaFZ$time
-#' #  deltaFZ <- leukemiaFZ$delta
-#' #  GEX2 <- GaMRes(timesFZ, deltaFZ, type.c = 4)
-#' #  GaPlotDiag(GEX2, variable = "Lambda", pos = 2)
-#' #  GaPlotDiag(GEX2, variable = "U", pos = 3)
-#' 
-#' 
-#' 
+#'  data(leukemiaFZ)
+#'  timesFZ <- leukemiaFZ$time
+#'  deltaFZ <- leukemiaFZ$delta
+#'  GEX2 <- GaMRes(timesFZ, deltaFZ, type.c = 4)
+#'  GaPlotDiag(GEX2, variable = "Lambda", pos = 2)
+#'  GaPlotDiag(GEX2, variable = "U", pos = 3)
+#' }
+#'
+#'
+#'
 #' @export GaPlotDiag
 GaPlotDiag <-
   function(M, variable = "Lambda", pos = 1) {
