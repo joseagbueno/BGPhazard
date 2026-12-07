@@ -23,7 +23,9 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 | 4b10026 | yes | Deprecations (`guide = F`, `progress_estimated`, `as_tibble`), `CGaMRes` fixes, vignette examples repaired, first tests |
 | 7fccdb3 | yes | `Tao()` `type.t = 1`, `CGaPlotDiag("Lambda")`, single-covariate crash, doc examples, remaining deprecations, regression tests |
 | 6b06a69 | yes | `CGaPloth(new_obs)` fixed, `cross2`/`lift` replaced, numeric tests |
-| next | not yet pushed | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog (section 5) |
+| dff54fb | yes | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog (section 5) |
+| 6fbc29f | next push | Roxygen: `@return` on 12 functions, `CCuPloth` block fixed, titles, package help page, runnable `\donttest` examples (section 5) |
+| next | next push | `man/`, `NAMESPACE` regenerated with roxygen2 8.1.2 (section 5) |
 
 **Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, data sets, `NAMESPACE`.
 
@@ -106,6 +108,16 @@ The old `BGPHhazard.Rmd` had static code fences with pre-made PNGs, so a rebuild
 - **Equation fixes** (Pandoc parsed these wrongly or not at all): `\[ ... \]` -> `$$ ... $$` (3), `$t$` and `$otherwise$` inside display math -> `t_i` and `\text{otherwise}`, a space before a closing inline `$` (Cox-gamma theta conditional), `$a=$0.1` -> `$a=0.1$`, raw `\begin{equation*}` and `itemize` -> Markdown, `f(t\{\lambda_k\})` -> `f(t|\{\lambda_k\})`.
 - **Other corrections:** `BePlotDiag(ExB2, "PI", pos = 6)` -> `pos = 10` (caption says pi_10); leftover Spanish "y" -> "and", `p'ags` -> `pp.`; stale `CGaPred`/`PlotTheta` prose replaced; bivariate text `get_summaries` -> `BSBSumm` (the function the code calls).
 - **Build:** `R CMD build` builds both vignettes; no Pandoc math warnings. Set `RSTUDIO_PANDOC` to RStudio's `quarto/bin/tools` if Pandoc is not on the PATH. Full render about 2.5 min.
+
+
+### Function documentation (roxygen) (6fbc29f and the regeneration after it)
+- **`@return` added** to `GaMRes`, `BeMRes`, `CuMRes`, `CCuMRes`, `CGaMRes`, the five `*PlotDiag` functions and `BSBPlotDiag`/`BSBPlotSumm`; every exported function now has a value section.
+- **`CCuPloth`**: the duplicated `@return` block with mismatched braces is replaced by one correct block (roxygen warned about it); stray comma removed from `@seealso`.
+- **Titles**: trailing periods removed (`CCuPlotDiag`, `CGaPloth`, `crm3`), "Funcion" typo fixed.
+- **Package help page**: now `"_PACKAGE"` (the old `@docType package` is deprecated). The page is `BGPhazard-package`; it was `BGPHazard`, a different case than the package name, so `?BGPhazard` did not find it. `BGPHazard.Rd` is deleted.
+- **Examples**: the commented-out examples are live code inside `\donttest{}` with small iteration counts (100), so they run under `R CMD check --run-donttest`. `CGaMRes` example 2 was wrong (wrong data object; `tibble`/`select` not imported) and is rewritten with base R. Examples that used `summary = T` now say `TRUE` (`R CMD check` rejects `T`/`F` in examples). All 26 pages with examples run.
+- **Regeneration**: `man/` and `NAMESPACE` regenerated with roxygen2 8.1.2 (`RoxygenNote: 7.2.3` is replaced by `Config/roxygen2/version: 8.1.2`). Besides the content above this reformats every page (line endings) and writes `NAMESPACE` imports in the new multi-line style. Five data Rd files (`BMTKLeinbook`, `crm3`, `gehan`, `leukemiaFZ`, `psych`) are hand-written and not touched by roxygen; `crm3.Rd` had its title period removed by hand.
+- `DESCRIPTION` version 2.2.0 and `Date/Publication` 2026-12-08 were set in the working tree by the maintainer (not part of the fixes above).
 
 ---
 

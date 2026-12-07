@@ -61,6 +61,14 @@ the Markov chain is to reduces autocorrelation.}
 
 \item{printtime}{Logical. If \code{TRUE}, prints out the execution time.}
 }
+\value{
+A tibble in \code{tibble::enframe()} form: a \code{name} column and a list-column
+\code{value} holding \code{times}, \code{delta}, \code{tao} (the time partition), \code{K},
+\code{t.unc} (uncensored times), \code{iterations} (retained iteration numbers),
+\code{simulations} (a tibble with the chains of PI, U, C and, when \code{type.c = 4}, Epsilon),
+\code{s} (grid of times where the survival function is evaluated) and \code{S} (survival function
+on \code{s} for each iteration). Pass it to \code{\link{BePloth}} and \code{\link{BePlotDiag}}.
+}
 \description{
 Posterior inference for the Bayesian non-parametric Markov beta model for discrete
 survival times.
@@ -81,16 +89,18 @@ checking each partition element individually. See \link{BePlotDiag}.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-#  data(psych)
-#  timesP <- psych$time
-#  deltaP <- psych$death
-#  BEX1 <- BeMRes(timesP, deltaP, iterations = 3000, burn.in = 300, thinning = 1)
+\donttest{
+ data(psych)
+ timesP <- psych$time
+ deltaP <- psych$death
+ BEX1 <- BeMRes(timesP, deltaP, iterations = 100, burn.in = 10, thinning = 1)
 
 ## Example 2
-#  data(gehan)
-#  timesG <- gehan$time[gehan$treat == "control"]
-#  deltaG <- gehan$cens[gehan$treat == "control"]
-#  BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
+ data(gehan)
+ timesG <- gehan$time[gehan$treat == "control"]
+ deltaG <- gehan$cens[gehan$treat == "control"]
+ BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
+}
 
 
 

@@ -15,6 +15,10 @@ Variable for which diagnostic plot will be shown.}
 \item{pos}{Positive integer. Position of the selected \code{variable} to be
 plotted.}
 }
+\value{
+Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
+}
 \description{
 Diagnostics plots for hazard rate (Lambda), latent variable (U), dependence
 variable (C), mean of cure threshold (Mu), cure proportion (Pi), cure threshold (Z) and the parameter of the
@@ -32,19 +36,21 @@ autocorrelation function and histogram.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-# data(crm3)
-# times<-crm3$times
-# delta<-crm3$delta
-# res <- CuMRes(times, delta, type.t = 2, 
-#                   K = 100, utao = seq(0, 10, 0.1), alpha = rep(1, 100  ), 
-#                   beta = rep(1, 100),c.r = rep(50, 99), 
-#                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
-# CuPlotDiag(M = res, variable = "Mu")
-# CuPlotDiag(M = res, variable = "Z")
-# CuPlotDiag(M = res, variable = "Pi")
-# CuPlotDiag(M = res, variable = "Lambda", pos = 2)
-# CuPlotDiag(M = res, variable = "U", pos = 4)
-# CuPlotDiag(M = res, variable = "C", pos = 3)
+\donttest{
+data(crm3)
+times<-crm3$times
+delta<-crm3$delta
+res <- CuMRes(times, delta, type.t = 2, 
+                  K = 100, utao = seq(0, 10, 0.1), alpha = rep(1, 100  ), 
+                  beta = rep(1, 100),c.r = rep(50, 99), 
+                  iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
+CuPlotDiag(M = res, variable = "Mu")
+CuPlotDiag(M = res, variable = "Z")
+CuPlotDiag(M = res, variable = "Pi")
+CuPlotDiag(M = res, variable = "Lambda", pos = 2)
+CuPlotDiag(M = res, variable = "U", pos = 4)
+CuPlotDiag(M = res, variable = "C", pos = 3)
+}
 
 
 

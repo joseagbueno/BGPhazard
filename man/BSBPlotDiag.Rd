@@ -19,6 +19,9 @@ BSBPlotDiag(
 \item{type}{A character indicating if the plot should be a traceplot or plot
 the ergodic means.}
 }
+\value{
+A \code{ggplot} object.
+}
 \description{
 Plot diagnostics for BSBHaz model
 }

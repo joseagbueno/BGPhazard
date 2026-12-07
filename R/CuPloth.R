@@ -48,7 +48,7 @@
 #'                   K = 100, alpha = rep(1, 100  ),
 #'                   beta = rep(1, 100),c.r = rep(50, 99),
 #'                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
-#' CuPloth(res, type.h = "segment",qn=.5, summary = T)
+#' CuPloth(res, type.h = "segment",qn=.5, summary = TRUE)
 #' CuPloth(res, type.h = "line",qn=.5)
 #' }
 #'

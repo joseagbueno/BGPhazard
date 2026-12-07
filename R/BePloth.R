@@ -42,7 +42,7 @@
 #'  deltaP <- psych$death
 #'  BEX1 <- BeMRes(timesP, deltaP, iterations = 100, burn.in = 10, thinning = 1)
 #'  BePloth(BEX1)
-#'  sum <- BePloth(BEX1, type.h = "line", summary = T)
+#'  sum <- BePloth(BEX1, type.h = "line", summary = TRUE)
 #'
 #' ## Example 2
 #'  data(gehan)

@@ -2,8 +2,8 @@
 % Please edit documentation in R/CGaPloth.R
 \name{CGaPloth}
 \alias{CGaPloth}
-\title{Plots for the Hazard and Survival Funcion Estimates for the Bayesian
-non-parametric Markov gamma model with covariates in survival analysis.}
+\title{Plots for the Hazard and Survival Function Estimates for the Bayesian
+non-parametric Markov gamma model with covariates in survival analysis}
 \usage{
 CGaPloth(
   M,
@@ -59,12 +59,14 @@ plots the survival function with their corresponding credible intervals.
 
 ## Simulations may be time intensive. Be patient.
 
-   # ## Example 1
-   #  data(leukemiaFZ)
-   #  leukemia1 <- leukemiaFZ
-   #  leukemia1$wbc <- log(leukemiaFZ$wbc)
-   #  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
-   #  CGaPloth(CGEX1)
+\donttest{
+## Example 1
+ data(leukemiaFZ)
+ leukemia1 <- leukemiaFZ
+ leukemia1$wbc <- log(leukemiaFZ$wbc)
+ CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
+ CGaPloth(CGEX1)
+}
 
 
 

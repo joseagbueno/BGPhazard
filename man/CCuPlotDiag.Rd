@@ -3,7 +3,7 @@
 \name{CCuPlotDiag}
 \alias{CCuPlotDiag}
 \title{Diagnostics plots for Lambda, Theta, Delta,
-U, C, Pi, Z and Epsilon. Hazard function, cure proportion and cure time for the median observation.}
+U, C, Pi, Z and Epsilon. Hazard function, cure proportion and cure time for the median observation}
 \usage{
 CCuPlotDiag(M, variable = "Lambda", pos = 1)
 }
@@ -16,6 +16,10 @@ Variable for which diagnostic plot will be shown.}
 
 \item{pos}{Positive integer. Position of the selected \code{variable} to be
 plotted.}
+}
+\value{
+Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
 }
 \description{
 Diagnostic plots for hazard rate (Lambda), regression parameters for the
@@ -36,18 +40,20 @@ autocorrelation function and histogram.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-# data(BMTKleinbook)
-# res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
-#                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
-#                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
-#                        var.delta.str = .1, var.theta.str = 1,
-#                        var.delta.ini = 100, var.theta.ini = 100,
-#                        iterations = 100, burn.in = 10, thinning = 1)
-# CCuPlotDiag(M = res, variable = "Z")
-# CCuPlotDiag(M = res, variable = "Pi.m")
-# CCuPlotDiag(M = res, variable = "Lambda", pos = 2)
-# CCuPlotDiag(M = res, variable = "U", pos = 4)
+\donttest{
+data(BMTKleinbook)
+res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
+               covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
+                       type.t = 2, K = 72, utao = seq(0, 2160, 30),
+                       alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
+                       var.delta.str = .1, var.theta.str = 1,
+                       var.delta.ini = 100, var.theta.ini = 100,
+                       iterations = 100, burn.in = 10, thinning = 1)
+CCuPlotDiag(M = res, variable = "Z")
+CCuPlotDiag(M = res, variable = "Pi.m")
+CCuPlotDiag(M = res, variable = "Lambda", pos = 2)
+CCuPlotDiag(M = res, variable = "U", pos = 4)
+}
 
 
 

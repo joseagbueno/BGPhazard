@@ -12,6 +12,9 @@ BSBPlotSumm(bsbhaz, variable = c("lambda1", "lambda2", "s1", "s2"))
 
 \item{variable}{A character indicating the variable to plot.}
 }
+\value{
+A \code{ggplot} object.
+}
 \description{
 Plot summaries for BSBHaz model
 }

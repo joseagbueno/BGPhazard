@@ -56,19 +56,21 @@ credible intervals.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-#  data(psych)
-#  timesP <- psych$time
-#  deltaP <- psych$death
-#  BEX1 <- BeMRes(timesP, deltaP, iterations = 3000, burn.in = 300, thinning = 1)
-#  BePloth(BEX1)
-#  sum <- BePloth(BEX1, type.h = "line", summary = T)
+\donttest{
+ data(psych)
+ timesP <- psych$time
+ deltaP <- psych$death
+ BEX1 <- BeMRes(timesP, deltaP, iterations = 100, burn.in = 10, thinning = 1)
+ BePloth(BEX1)
+ sum <- BePloth(BEX1, type.h = "line", summary = TRUE)
 
 ## Example 2
-#  data(gehan)
-#  timesG <- gehan$time[gehan$treat == "control"]
-#  deltaG <- gehan$cens[gehan$treat == "control"]
-#  BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
-#  BePloth(BEX2)
+ data(gehan)
+ timesG <- gehan$time[gehan$treat == "control"]
+ deltaG <- gehan$cens[gehan$treat == "control"]
+ BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
+ BePloth(BEX2)
+}
 
 
 

@@ -15,6 +15,10 @@ for which diagnostics plot will be shown.}
 \item{pos}{Positive integer. Position of the selected \code{variable} to be
 plotted.}
 }
+\value{
+Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
+}
 \description{
 Diagnostics plots for hazard rate (Lambda), latent variable (U), dependence
 variable (C), parameter of the hierarchical model (Epsilon) and regression
@@ -32,11 +36,13 @@ function and histogram.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-#  data(leukemiaFZ)
-#  leukemia1 <- leukemiaFZ
-#  leukemia1$wbc <- log(leukemiaFZ$wbc)
-#  CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 1000, thinning = 1)
-#  CGaPlotDiag(CGEX1,variable="Theta",pos=1)
+\donttest{
+ data(leukemiaFZ)
+ leukemia1 <- leukemiaFZ
+ leukemia1$wbc <- log(leukemiaFZ$wbc)
+ CGEX1 <- CGaMRes(data = leukemia1, K = 10, iterations = 100, thinning = 1)
+ CGaPlotDiag(CGEX1,variable="Theta",pos=1)
+}
 
 
 

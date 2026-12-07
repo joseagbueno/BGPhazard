@@ -16,6 +16,10 @@ informative plot will be shown.}
 \item{pos}{Positive integer. Position of the selected \code{variable} to be
 plotted.}
 }
+\value{
+Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
+}
 \description{
 Diagnostics plots for hazard rate (Lambda), latent variable (U), dependence
 parameter (C) and the parameter of the hierarchical prior (Epsilon).
@@ -32,20 +36,22 @@ autocorrelation function and histogram.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-#  data(gehan)
-#  timesG <- gehan$time[gehan$treat == "6-MP"]
-#  deltaG <- gehan$cens[gehan$treat == "6-MP"]
-#  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 3000)
-#  GaPlotDiag(GEX1, variable = "Lambda", pos = 2)
-#  GaPlotDiag(GEX1, variable = "U", pos = 5)
+\donttest{
+ data(gehan)
+ timesG <- gehan$time[gehan$treat == "6-MP"]
+ deltaG <- gehan$cens[gehan$treat == "6-MP"]
+ GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 100)
+ GaPlotDiag(GEX1, variable = "Lambda", pos = 2)
+ GaPlotDiag(GEX1, variable = "U", pos = 5)
 
 ## Example 2
-#  data(leukemiaFZ)
-#  timesFZ <- leukemiaFZ$time
-#  deltaFZ <- leukemiaFZ$delta
-#  GEX2 <- GaMRes(timesFZ, deltaFZ, type.c = 4)
-#  GaPlotDiag(GEX2, variable = "Lambda", pos = 2)
-#  GaPlotDiag(GEX2, variable = "U", pos = 3)
+ data(leukemiaFZ)
+ timesFZ <- leukemiaFZ$time
+ deltaFZ <- leukemiaFZ$delta
+ GEX2 <- GaMRes(timesFZ, deltaFZ, type.c = 4)
+ GaPlotDiag(GEX2, variable = "Lambda", pos = 2)
+ GaPlotDiag(GEX2, variable = "U", pos = 3)
+}
 
 
 

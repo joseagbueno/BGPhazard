@@ -16,6 +16,10 @@ diagnostic plot will be shown.}
 \item{pos}{Positive integer. Position of the selected \code{variable} to be
 plotted.}
 }
+\value{
+Called for its side effect: draws a 2 x 2 panel with the trace plot, ergodic mean,
+autocorrelation function and histogram of the chain. The arranged grob is returned invisibly.
+}
 \description{
 Diagnostic plots for hazard rate (PI), latent variable (U), dependence
 parameter (C) and parameter of the hierarchical model (Epsilon).
@@ -32,20 +36,22 @@ function and histogram.
 ## Simulations may be time intensive. Be patient.
 
 ## Example 1
-#  data(psych)
-#  timesP <- psych$time
-#  deltaP <- psych$death
-#  BEX1 <- BeMRes(timesP, deltaP, iterations = 3000, burn.in = 300, thinning = 1)
-#  BePlotDiag(BEX1, variable = "PI", pos = 2)
-#  BePlotDiag(BEX1, variable = "U", pos = 3)
+\donttest{
+ data(psych)
+ timesP <- psych$time
+ deltaP <- psych$death
+ BEX1 <- BeMRes(timesP, deltaP, iterations = 100, burn.in = 10, thinning = 1)
+ BePlotDiag(BEX1, variable = "PI", pos = 2)
+ BePlotDiag(BEX1, variable = "U", pos = 3)
 
 ## Example 2
-#  data(gehan)
-#  timesG <- gehan$time[gehan$treat == "control"]
-#  deltaG <- gehan$cens[gehan$treat == "control"]
-#  BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
-#  BePlotDiag(BEX2, variable = "PI", pos = 5)
-#  BePlotDiag(BEX2, variable = "U", pos = 4)
+ data(gehan)
+ timesG <- gehan$time[gehan$treat == "control"]
+ deltaG <- gehan$cens[gehan$treat == "control"]
+ BEX2 <- BeMRes(timesG, deltaG, type.c = 2, c.r = rep(50, 22))
+ BePlotDiag(BEX2, variable = "PI", pos = 5)
+ BePlotDiag(BEX2, variable = "U", pos = 4)
+}
 
 
 

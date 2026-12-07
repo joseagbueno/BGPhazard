@@ -47,7 +47,7 @@
 #'                        var.delta.ini = 100, var.theta.ini = 100,
 #'                        iterations = 100, burn.in = 10, thinning = 1)
 #' 
-#' CCuPloth(res, type.h = "segment",qn=.5, summary = T)
+#' CCuPloth(res, type.h = "segment",qn=.5, summary = TRUE)
 #' 
 #' new_obs <- tibble::tibble(tTransplant=c(0,0,0,0),
 #'                       hodgkin=c(0,1,0,1),

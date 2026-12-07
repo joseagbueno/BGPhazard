@@ -26,11 +26,13 @@ Computes de CPO as a goodness of fit measure
 
 
 ## Example 1
-#  data(gehan)
-#  timesG <- gehan$time[gehan$treat == "6-MP"]
-#  deltaG <- gehan$cens[gehan$treat == "6-MP"]
-#  GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 3000)
-#  cpo(GEX1)
+\donttest{
+ data(gehan)
+ timesG <- gehan$time[gehan$treat == "6-MP"]
+ deltaG <- gehan$cens[gehan$treat == "6-MP"]
+ GEX1 <- GaMRes(timesG, deltaG, K = 8, iterations = 100)
+ cpo(GEX1)
+}
 
 
 
