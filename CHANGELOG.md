@@ -1,0 +1,151 @@
+# Changelog: `dev_jg` (fork) vs upstream `master`
+
+Fork: `joseagbueno/BGPhazard`, branch `dev_jg`. Upstream: `EAMI91/BGPhazard` `master` @ 38b5da4 ("Introduction BGPhazard vignette solved"), which is also the CRAN 2.1.1 code. Upstream has no newer commits. Nothing here has been sent upstream (`origin` is push-disabled; no PRs to EAMI91 by choice).
+
+Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3.1.
+
+## Contents
+1. [Status and commits](#1-status-and-commits)
+2. [Bug fixes](#2-bug-fixes)
+3. [API changes](#3-api-changes)
+4. [Deprecation clean-up](#4-deprecation-clean-up)
+5. [Documentation and vignettes](#5-documentation-and-vignettes)
+6. [Tests](#6-tests)
+7. [Repo hygiene](#7-repo-hygiene)
+8. [Impact assessment](#8-impact-assessment-cran-211-vs-these-fixes)
+
+---
+
+## 1. Status and commits
+
+| Commit | On fork | Content |
+|---|---|---|
+| 4b10026 | yes | Deprecations (`guide = F`, `progress_estimated`, `as_tibble`), `CGaMRes` fixes, vignette examples repaired, first tests |
+| 7fccdb3 | yes | `Tao()` `type.t = 1`, `CGaPlotDiag("Lambda")`, single-covariate crash, doc examples, remaining deprecations, regression tests |
+| 6b06a69 | yes | `CGaPloth(new_obs)` fixed, `cross2`/`lift` replaced, numeric tests |
+| next | not yet pushed | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog (section 5) |
+
+**Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, data sets, `NAMESPACE`.
+
+---
+
+## 2. Bug fixes
+
+All of these failed loudly (error or warning). None silently produced wrong estimates. Each has a test in `tests/testthat/test-regressions.R` or `test-models.R` unless noted.
+
+### 2.1 `CGaMRes` could not finish (4b10026)
+- **Default `type.t = 2` always failed** ("object 'utao' not found"). The `length` argument was dead and `utao` undefined. Now `utao = NULL` (as in `CCuMRes`/`GaMRes`) is passed to `Tao()`, and the default is `type.t = 3`. `man/CGaMRes.Rd` edited by hand to match (roxygen 8 would rewrite every Rd).
+- **`median.obs`** was built with `map_df`, giving a tibble that `as.numeric()` rejects ("'list' object cannot be coerced to type 'double'"). Now a numeric vector. Before this, `CGaMRes` could not finish on any data set.
+
+### 2.2 `Tao()` with `type.t = 1`: zero-length last interval (7fccdb3)
+- **What:** If the longest observed time is an event, the uniformly-dense partition has two equal breaks at the end: a "Too many repeated observations" warning, then `'breaks' are not unique` in `GaMRes`/`CuMRes`/`CGaMRes`/`CCuMRes`.
+- **Why:** Breaks were `0, quantile(t.unc, (1:(K-1))/(K-1)), max(times)`. The last quantile (prob = 1) is `max(t.unc)`, equal to `max(times)` when the longest time is uncensored. The Gehan example hides it because its longest time is censored.
+- **Fix** (`R/Tao.R`): when `max(times) == max(t.unc)`, use probs `(1:(K-1))/K`, so the K intervals stay non-empty. Also removed a redundant `type.t == 1 &&` in the warning check.
+- **Note:** Unchanged when the longest time is censored (tested). In the previously broken case the partition differs slightly from the formula in the docs, but before it could not run at all.
+
+### 2.3 `CGaMRes` / `CCuMRes` crash with a single covariate (7fccdb3)
+- **What:** "'dim' cannot be of length 0" in `sweep()`.
+- **Why:** `Theta[rows, ]` drops a one-column matrix to a vector after burn-in/thinning.
+- **Fix:** `drop = FALSE` on `Theta` in `R/CGaMRes.R`, and on `Theta` and `Delta` in `R/CCuMRes.R`.
+- **Note:** `CCuMRes` single-covariate case is fixed by analogy and **not yet tested**.
+
+### 2.4 `CGaPloth(new_obs = ...)` / `CGaLambdaSumm` (4b10026, 6b06a69)
+- `data[, c(-1,-2)]` referred to the base `data()` function; now `v$data` (4b10026).
+- The new-obs path then dropped every covariate (`v$data[, c(-1,-2)]` on covariates-only data) and mapped over the columns of the baseline Lambda instead of building one curve per new observation, so it failed for more than one new observation (6b06a69).
+- `CCuPloth(new_obs = ...)` and `CGaPloth(new_obs = ...)` now run with no warnings.
+
+### 2.5 `CGaPlotDiag(variable = "Lambda")` errors (7fccdb3)
+- "3 arguments passed to '::' which requires 2": `%>% tibble::as_tibble %>%` without parentheses is rejected since magrittr 2.0. Now `tibble::as_tibble(.name_repair = ...)` (`R/CGaPlotDiag.R:64`).
+
+---
+
+## 3. API changes
+
+The only two changes that can affect existing user code:
+- **`CGaMRes`: the `length` argument is removed** (it had no effect), and the default `type.t` changes from 2 to 3. Passing `length =` now errors.
+- **`DESCRIPTION`:** `ggplot2 (>= 3.4.0)` required (for `linewidth`).
+
+Also, in `DESCRIPTION`: `quarto` added to Suggests, `VignetteBuilder: knitr, quarto`.
+
+---
+
+## 4. Deprecation clean-up
+
+Behaviour unchanged unless noted. These become errors when the upstream packages drop the old forms.
+
+| Old | New | Where | Why |
+|---|---|---|---|
+| `scale_alpha_continuous(guide = F)` | `guide = "none"` | `R/*Ploth.R` (Be, CCu, CGa, Cu, Ga), 10 spots | ggplot2 >= 3.3.4 |
+| `dplyr::progress_estimated()` + `pb$tick()$print()` | `progress::progress_bar$new()` + `pb$tick()` | `R/*MRes.R`, `CCuLambdaSumm.R`, `CGaLambdaSumm.R`, 22 spots | dplyr 1.0.0; `progress` was already in Imports |
+| `as_tibble(<unnamed matrix>)` | add `.name_repair` | `LambdaSumm` (4), `BeMRes` (2), `CGaMRes` (2), `CCuMRes` (2), `PiSumm` (4), `CuLambdaSumm`, `CGaPloth`, `cpo`, `*PlotDiag` (Ga, Be, CGa), new-obs paths of `CGaLambdaSumm`/`CCuLambdaSumm` | tibble >= 2.0.0 warning. The ACF plot uses columns `V1`/`V2`, now produced explicitly |
+| `dplyr::select(pos)` | `select(dplyr::all_of(pos))` | `*PlotDiag` | tidyselect 1.1.0 |
+| `geom_segment(size =)` | `linewidth =` | `BSBPlotSumm` (`R/plot_summaries.R`) | ggplot2 3.4.0 |
+| `.data$col` in `select()`/`rename()` | `"col"` | `R/plot_summaries.R` | tidyselect 1.2.0 |
+| `purrr::cross2()` / `purrr::lift()` | internal `cross_pairs()` (`R/miscellaneous.R`, same ordering) | `CGaLambdaSumm`, `CCuLambdaSumm` | purrr 1.0.0. `CCuLambdaSumm` summaries numerically identical (fixed seeds) |
+
+Still open (see backlog): `mutate_all`/`summarise_all`, `purrr::map_dfr/map_dfc`.
+
+---
+
+## 5. Documentation and vignettes
+
+### Doc examples (7fccdb3)
+The commented examples for `CuMRes`, `CCuMRes`, `CuPloth`, `CCuPloth`, `CuPlotDiag`, `CCuPlotDiag` and the `crm3`/`BMTKleinbook` data docs called `type.t = 2, length = ...`, which errors if uncommented. Now `length = .1` -> `utao = seq(0, 10, 0.1)` (crm3, K = 100) and `length = 30` -> `utao = seq(0, 2160, 30)` (BMT, K = 72), in both `R/` roxygen and `man/` Rd. Both checked to run (60 iterations); they stay commented out because they are slow.
+
+### Vignette examples repaired (4b10026)
+The old `BGPHhazard.Rmd` had static code fences with pre-made PNGs, so a rebuild never ran them. Fixed so users can copy them:
+- `GaMRes(type.t = 2, ...)` examples: added `utao = 0:35`.
+- `confint = FALSE` -> `intervals = FALSE` (GaPloth, BePloth).
+- `variable = "lambda"` -> `"Lambda"`, `"Pi"` -> `"PI"` (`match.arg` is case sensitive).
+- Cox-gamma: removed `thpar = 10`; `PlotTheta()`/`CGaPred()` never existed -> `CGaPlotDiag(CG, variable = "Theta")`.
+
+### Conversion to Quarto
+- `BGPHhazard.Rmd` -> `vignettes/BGPhazard.qmd`; `bivariate-model-example.Rmd` -> `bivariate-model-example.qmd`. HTML, engine `quarto::html`, live `{r}` chunks (seed 2020), so the 29 PNGs were deleted. Stale `BGPhazard.tex` / `BGPhazard-concordance.tex` (Sweave output of an older `.Rnw`, still containing `confint`, `PlotTheta`, `CGaPred`) deleted. `vignettes/.gitignore` also ignores `.quarto/` and `*_files/`.
+- Checked against the last committed Rmd word by word (98.7% identical); the differences are the ones listed here.
+- **Layout:** captions and cross-references converted (`@fig-G1`, `@tbl-weibull`); LaTeX table -> Markdown table; references -> Markdown list. The Cox-gamma example is three chunks; `CGaPloth(CG)` draws four panels (baseline and median-observation hazard and survival), so the old third figure is merged into `@fig-CG1` and the prose adjusted.
+- **Equation fixes** (Pandoc parsed these wrongly or not at all): `\[ ... \]` -> `$$ ... $$` (3), `$t$` and `$otherwise$` inside display math -> `t_i` and `\text{otherwise}`, a space before a closing inline `$` (Cox-gamma theta conditional), `$a=$0.1` -> `$a=0.1$`, raw `\begin{equation*}` and `itemize` -> Markdown, `f(t\{\lambda_k\})` -> `f(t|\{\lambda_k\})`.
+- **Other corrections:** `BePlotDiag(ExB2, "PI", pos = 6)` -> `pos = 10` (caption says pi_10); leftover Spanish "y" -> "and", `p'ags` -> `pp.`; stale `CGaPred`/`PlotTheta` prose replaced; bivariate text `get_summaries` -> `BSBSumm` (the function the code calls).
+- **Build:** `R CMD build` builds both vignettes; no Pandoc math warnings. Set `RSTUDIO_PANDOC` to RStudio's `quarto/bin/tools` if Pandoc is not on the PATH. Full render about 2.5 min.
+
+---
+
+## 6. Tests
+
+Upstream has `test-BSBInit.R`, `test-miscellaneous.R`, `test-sample_omega.R`, `test-sample_y.R`. Added:
+
+| File | Content |
+|---|---|
+| `test-models.R` | `GaMRes` with `utao`, `GaMRes` error without `utao`, `BeMRes`, `CGaMRes` defaults, no tibble warning in `LambdaSumm`, `*Ploth` builds without deprecation warnings |
+| `test-regressions.R` | One test per bug fix in section 2 (including `Tao()` unchanged when the longest time is censored) |
+| `test-coverage-extra.R` | `GaMRes` `type.c = 1` against the conjugate gamma posterior mean; Cox-gamma coefficient recovery on a simulated model; `CuMRes` with `utao`; `CCuMRes`; `cpo`; `BSB*`; `new_obs` for `CGaPloth`/`CCuPloth`; `cross_pairs` |
+
+Current suite: 70 expectations, 0 failures, 3 warnings (the deliberate "`c.r` redefined" message). `R CMD check --ignore-vignettes`: Status OK, 0 errors/warnings/notes. A smoke run of every exported function: 41/41 calls run (the one error was in the smoke script itself).
+
+---
+
+## 7. Repo hygiene
+
+- `.gitignore`: added `agents/` (private notes such as the backlog stay untracked) and `BGPhazard.Rproj`.
+- This file lives in the repo root as `CHANGELOG.md` and is listed in `.Rbuildignore`, so it is not shipped in the package (R would try to parse a `NEWS.md` and expects a different format).
+- `core.autocrlf=false` set locally in this repo only; it fixes phantom "modified" files.
+- `BGPhazard.Rproj` shows as modified from time to time; that is RStudio, not a code change.
+
+---
+
+## 8. Impact assessment (CRAN 2.1.1 vs these fixes)
+
+Numerical correctness of the estimates themselves is only partly tested (see backlog).
+
+| Bug | Severity | Who hits it | Workaround on CRAN |
+|---|---|---|---|
+| `CGaMRes` `median.obs` | Critical | Every `CGaMRes` call: the Cox-gamma model cannot finish on CRAN | None |
+| `CGaMRes` default `type.t = 2` / `utao` | High | Every `CGaMRes` call using defaults | Pass `type.t = 3` (still hits `median.obs`) |
+| `CGaMRes` single covariate | High | Any one-covariate Cox-gamma model | Add a dummy covariate |
+| `Tao()` `type.t = 1` | High | `GaMRes`, `CuMRes`, `CGaMRes`, `CCuMRes` with `type.t = 1` when the longest time is an event; always the case with fully uncensored data, which is the default `delta` | Use `type.t = 2` or `3` |
+| `CGaPloth(new_obs)` | Medium | Predictions for new covariate values | None |
+| `CGaPlotDiag("Lambda")` | Medium | One diagnostic plot (broken since magrittr 2.0, 2020) | Other diagnostics work |
+| `CGaLambdaSumm` `data()` | Medium | Cox-gamma summaries | None |
+| Vignette and doc examples | Low | Users copying examples | Fix arguments by hand |
+| Deprecation warnings | Low now, rising | Everyone (noise); errors once dplyr, ggplot2 or tidyselect remove the old forms | None needed yet |
+
+**Verdict:** Not a dead end. The core univariate models (`GaMRes`, `BeMRes`, `CuMRes`) and `BSBHaz` work on CRAN with the default `type.t = 3`. The Cox-gamma model (`CGaMRes` and friends) is unusable on CRAN and needs these fixes. Overall: an unmaintained package with bit-rot, fixable with moderate effort.

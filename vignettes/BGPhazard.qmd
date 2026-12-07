@@ -1,20 +1,27 @@
 ---
 title: "Introduction to BGPhazard"
-author: "José A. García-Bueno Emilio A. Morones Ishikawa and Luis E. Nieto-Barajas"
-date: "`r Sys.Date()`"
-output: 
-  pdf_document: 
-    toc: yes
-header-includes:
-  - "\\usepackage{subcaption}"
+author: "José A. García-Bueno, Emilio A. Morones Ishikawa and Luis E. Nieto-Barajas"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+    fig-width: 7
+    fig-height: 4
 vignette: >
   %\VignetteIndexEntry{Introduction to BGPhazard}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
+execute:
+  warning: false
+  message: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+```{r}
+#| label: setup
+#| include: false
+library(BGPhazard)
+set.seed(2020)
 ```
 
 # Abstract
@@ -44,6 +51,7 @@ E[\theta_{k+1}|\theta_k]=a+b \theta_k
 $$
 
 A latent process $\{u_k\}$ is introduced in order to obtain $\{\theta_k\}$ from
+
 $$
 \theta_1 \rightarrow u_1 \rightarrow \theta_2 \rightarrow u_2 \rightarrow \cdots
 $$
@@ -55,9 +63,11 @@ Walker \& Mallick (1997) consider $\{\lambda_k\}$ as independent gamma variables
 $$
   f(u,\lambda)=Ga(\lambda|\alpha,\beta)Po(u|c\lambda)
 $$
+
 and so constitute a Gibbs type update. The difference is that they are changing the parameters $(\alpha,\beta,c)$ at each update so the chain is not stationary and marginally the $\{\lambda_k\}$ are not gamma.
 
 However,
+
 $$
   \mathrm{E}[\lambda_{k+1}|\lambda_k] = \frac{\alpha_{k+1}+c_k\lambda_k}{\beta_{k+1}+c_k}
 $$
@@ -89,39 +99,49 @@ A significant result is that if we take $\alpha_k=\alpha_1$ and $\beta_k=\beta_1
 We use the gamma and beta processes to define nonparametric prior distributions. In order to obtain $f(\theta|data)$, we introduce the latent variable $u$ and so constitute a Gibbs update for $f(\theta|u,data)$ and $f(u|\theta,data)$. As we generate a sample from $f(\theta,u|data)$, we automatically obtain a sample from $f(\theta|data)$. Therefore, given $u$ from $f(u|\theta,data)$, we can obtain a sample from $f(\theta,u| data)$ by simulating from $\theta \sim f(\theta|u,data)$. 
 
 It can be shown that
+
 $$
 f(\theta|u,data) \propto f(data|\theta)  \times f(\theta|u)
 $$
+
 and
+
 $$
  f(u|\theta,data) \propto f(data|\theta,u) \times f(u|\theta) \propto f(u|\theta)
 $$
+
 because $u$ and $data$ are conditionally independent given $\theta$.
 
 ### Gamma Process
 
 Let $T$ be a continuous random variable with cumulative distribution function $F(t)=P(T\leq t)$ on $[0,\infty)$. Consider the time axis partition $0=\tau_0<\tau_1<\tau_2<\cdots$, and let $\lambda_k$ be the hazard rate in the interval $(\tau_{k-1},\tau_k]$, then the hazard function is given by 
+
 $$
 h (t) = \sum_{k=1}^{\infty} \lambda_kI_{(\tau_{k-1},\tau_k]}(t)
 $$
 
 So, the cumulative distribution and density functions, given $\{ \lambda_k \}$, are $F(t|\{\lambda_k\}) = 1 - e^{-H(t)}$, $f(t|\{\lambda_k\}) = h(t) e^{-H(t)}$, where $H(t) = \int_0^t h(s)ds$. We also have that
+
 $$
 f(\lambda_k|u_{k-1},u_k) = Ga(\alpha_{k} + u_{k-1} + u_k, \beta_{k} + c_{k-1} + c_k)
 $$
 
-Therefore, given a sample $T_1,T_2,...,T_n$ from $f(t\{\lambda_k\})$, it is straightforward to derive
+Therefore, given a sample $T_1,T_2,...,T_n$ from $f(t|\{\lambda_k\})$, it is straightforward to derive
+
 $$
 f(\lambda_k|u_{k-1},u_k,data) = Ga(\alpha_{k} + u_{k-1} + u_k + n_k, \beta_{k} + c_{k-1} + c_k + m_k),
 $$
+
 where $n_k$ = number of uncensored observations in $(\tau_{k-1},\tau_k]$, $m_k = \sum_i r_{ki}$, and
 
-\[ r_{ki} = \left \{
+$$
+r_{ki} = \left \{
   \begin{array}{l l}
     \tau_k - \tau_{k-1}  & t_i > \tau_k  \\
-    t_i - \tau_{k-1} & $t$ \in (\tau_{k-1},\tau_k] \\
-    0 & $otherwise$
-  \end{array} \right. \]
+    t_i - \tau_{k-1} & t_i \in (\tau_{k-1},\tau_k] \\
+    0 & \text{otherwise}
+  \end{array} \right.
+$$
 
 Additionally,
 
@@ -134,14 +154,17 @@ with $u=0,1,2,...$. Hence, with these full conditional distributions, a Gibbs sa
 We can learn about the $\{c_k\}$ by assigning an independent exponential distribution with mean $\epsilon$ for each $c_k$, $k=1,..,K-1$. The Gibbs sampler can be extended to include the full conditional densities for each $c_k$. It is not difficult to derive that a $c_k$ from $f(c_k|u,\lambda,data)$ can be taken from the density
 
 $$
-	f(c_k|u_k,\lambda_k,\lambda_{k+1}) \propto (\beta_{k+1}+c_k)^{\alpha_{k+1}+u_k}c_k^{u_k}\exp\left\{ -c_k \left (\lambda_{k+1}+\lambda_k+\frac{1}{\epsilon} \right) \right\}
+    f(c_k|u_k,\lambda_k,\lambda_{k+1}) \propto (\beta_{k+1}+c_k)^{\alpha_{k+1}+u_k}c_k^{u_k}\exp\left\{ -c_k \left (\lambda_{k+1}+\lambda_k+\frac{1}{\epsilon} \right) \right\}
 $$
+
 for $c_k >0$.
 
 Dependence between $c_k'$s can be introduced through a hierarchical model via assigning a distribution to $\epsilon \sim Ga(a_0,b_0)$. The update would be given by: 
+
 $$
 f(\epsilon|\{c_k\}) = Ga\left(\epsilon |a_0 + K, b_0 + \sum_{k=1}^K c_k \right)
 $$
+
 where $K$ is the number of intervals generated by the time axis partition. This hierarchical specification of the initial distribution for $c_k$ let us assign a better value for $c_k$.
 
 Simulating from this distribution is not so straightforward. However, we construct a hybrid algorithm using a Metropolis-Hastings scheme taking advantage of the Markov chain generated by the Gibbs sampling.
@@ -151,30 +174,39 @@ Simulating from this distribution is not so straightforward. However, we constru
 Let $T$ be a discrete random variable taking values in the set $\{\tau_1,\tau_2,...\}$ with probability density function $f(\tau_k)=P(T=\tau_k)$. Let $\pi_k$ be the hazard rate at $\tau_k$, then the cumulative distribution and the density functions, given $\{\pi_k\}$, are $F(\tau_j|\{\pi_k\}) = 1 - \prod_{k=1}^j(1-\pi_k)$ and $f(\tau_j|\{\pi_k\}) = \pi_j \prod_{k=1}^{j-1}(1-\pi_k)$
 
 The conditional distribution of $\pi_k$ is
+
 $$
  f(\pi_k|u_{k-1},u_k) = Be(\pi_k|\alpha_k+ u_{k-1} + u_k,\beta_k + c_{k-1} -u_{k-1}+ c_k-u_k),
 $$
 
 Thus, given a sample $T_1,T_2,...,T_n$ form $f(\cdot|\{\pi_k\})$ it is straightforward to derive
+
 $$
  f(\pi_k | u_{k-1}, u_k, data) =Be(\pi_k|\alpha_k+ u_{k-1} + u_k +n_k,\beta_k + c_{k-1} -u_{k-1}+ c_k-u_k+m_k),
 $$
+
 where $n_k$ = number of failures at $\tau_k$, $m_k = \sum_i r_{ki}$ and
  
-\[ r_{ki} = \left \{
+$$
+r_{ki} = \left \{
   \begin{array}{l l}
     1 & \quad t_i > \tau_k  \\
-    0 & \quad $otherwise$
-  \end{array} \right. \]
+    0 & \quad \text{otherwise}
+  \end{array} \right.
+$$
 
 Additionally,
+
 $$
 P(u_k=u | \pi_k,\pi_{k+1}, data) \propto \frac{\theta_k^u}{\Gamma(u+1)\Gamma(c_k-u+1)\Gamma(\alpha_{k+1}+u)\Gamma(\beta_{k+1}+c_k-u)}
 $$
+
 with $u=0,1,...,c_k$ and
+
 $$
 \theta_k  = \frac{\pi_k\pi_{k+1}}{(1-\pi_k)(1-\pi_{k+1})}
 $$
+
 As before, obtaining posterior summaries via Gibbs sampler is simple.
 
 We can learn about the $\{c_k\}$ via assigning each $c_k$ an independent Poisson distribution with mean $\epsilon$. The Gibbs sampler can be extended to include the full conditional densities for each $c_k$. A $c_k$ from $f(c_k|u,\pi,data)$ can be taken from the density
@@ -182,6 +214,7 @@ We can learn about the $\{c_k\}$ via assigning each $c_k$ an independent Poisson
 $$
   f(c_k|u_k,\pi_k,\pi_{k+1}) \propto \frac{\Gamma(\alpha_{k+1}+\beta_{k+1}+c_k)}{\Gamma(\beta_{k+1}+c_k-u_k)\Gamma(c_k-u_k+1)} \left[\epsilon (1-\pi_{k+1})(1-\pi_k) \right]^{c_k}
 $$
+
 with $c_k \in \{u_k,u_k+1,u_k+2,...\}$.
 
 Dependence between $c_k$'s can be introduced through a hierarchical model via assigning a distribution to $\epsilon \sim Ga(a_0,b_0)$. So the update would be given by:
@@ -189,34 +222,40 @@ Dependence between $c_k$'s can be introduced through a hierarchical model via as
 $$
 f(\epsilon|\{c_k\}) = Ga\left(\epsilon |a_0 + K, b_0 + \sum_{k=1}^K c_k \right)
 $$
+
 where $K$ is the number of discrete values in random variable $T$.
 
 ### Cox-gamma model
 
 Differing from most of the previous Bayesian analysis of the proportional hazards model, Nieto-Barajas (2003) models the baseline hazard rate function with a stochastic process. Let $T_i$ be a non negative random variable which represents the failure time of $i$ and $Z_i=(Z_{i1},...,Z_{ip})$ the vector containing its $p$ explanatory variables. Therefore, the hazard function for individual $i$ is:
+
 $$
 \lambda_i(t)=\lambda_0(t)exp\{Z_i'\theta\}
 $$
+
 where $\lambda_0(t)$ is the baseline hazard rate and $\theta$ is regression's coefficient vector. The cumulative hazard function for individual $i$ becomes
+
 $$
 H_i(t)=\sum_{k=1}^{\infty}\lambda_k W_{i,k}(t,\lambda),
 $$
+
 where,
 
-\[ W_{i,k}(t,\theta) = \left \{
+$$
+W_{i,k}(t,\theta) = \left \{
   \begin{array}{l l}
     (\tau_k - \tau_{k-1})\exp\{Z_i'\theta \} & t_i > \tau_k  \\
     (t_i - \tau_{k-1})\exp\{Z_i'\theta \} & t_i \in (\tau_{k-1},\tau_k]  \\
-    0 & otherwise
-  \end{array} \right. \]
+    0 & \text{otherwise}
+  \end{array} \right.
+$$
 
 Given a sample of possible right-censored observations where $T_1, ..., T_n$ are uncensored and $T_{n_u+1},...,T_n$ are right-censored, the conditional posterior distributions for the parameters of the semi-parametric model are:
 
-\begin{itemize}
-\item{$f(\lambda_k | u_{k-1}, u_k, data,\theta) = Ga(\lambda_k|\alpha_k+ u_{k-1} + u_k + n_k,\beta_k + c_{k-1} + c_k+m_k(\theta))$}
-\item{$P(u_k=u | \lambda_k,\lambda_{k+1},data) \propto f(u|\lambda) \propto \frac{[c_k(c_k+\beta_{k+1})\lambda_k\lambda_{k+1}]^u}{\Gamma(u+1)\Gamma(\alpha_{k+1}+u)}$}
-\item{$f(\theta|\lambda,data)\propto  f(\theta) \exp\left\{{\sum_{i=1}^{n_u} \theta'Z_i} -\sum_{k=1}^\infty \lambda_k m_k(\theta) \right\} $}
-\end{itemize}
+- $f(\lambda_k | u_{k-1}, u_k, data,\theta) = Ga(\lambda_k|\alpha_k+ u_{k-1} + u_k + n_k,\beta_k + c_{k-1} + c_k+m_k(\theta))$
+- $P(u_k=u | \lambda_k,\lambda_{k+1},data) \propto f(u|\lambda) \propto \frac{[c_k(c_k+\beta_{k+1})\lambda_k\lambda_{k+1}]^u}{\Gamma(u+1)\Gamma(\alpha_{k+1}+u)}$
+- $f(\theta|\lambda,data)\propto  f(\theta) \exp\left\{{\sum_{i=1}^{n_u} \theta'Z_i} -\sum_{k=1}^\infty \lambda_k m_k(\theta) \right\}$
+
 where $n_k=\sum_{i=1}^{n_u}I_{(\tau_{k-1},\tau_k]}(t_i)$ and $m_k(\theta)=\sum_{i=1}^n W_{i,k}(t_i,\theta)$.
 
 Similarly as we pointed out in the previous two cases, we incorporate a hyper prior process for the $\{c_k\}$ such that $c_k\sim Ga(1,\epsilon_k)$. The set of full conditional posterior distributions can then be extended to include
@@ -226,16 +265,18 @@ f(c_k|u_k,\lambda_k,\lambda_{k+1}) \propto (\beta_{k+1}+c_k)^{\alpha_{k+1}+u_k}c
 $$
 
 Dependence between $c_k$'s can be introduced through a hierarchical model via assigning a distribution to $\epsilon \sim Ga(a_0,b_0)$. So the update would be given by: 
-\begin{equation*}
+
+$$
 f(\epsilon|\{c_k\}) = Ga\left(\epsilon |a_0 + K, b_0 + \sum_{k=1}^K c_k \right)
-\end{equation*}
+$$
+
 where $K$ is the number of intervals generated by the time axis partition. This hierarchical specification of the initial distribution for $c_k$ let us assign a better value for $c_k$.
 
 ## Gamma model examples
 
 For this model, we will be using the control observations of the 6-MP data set (Freireich, E. J., et al., 1963) --data from a trial of 42 leukemia patients organised by pairs in which the first element of the pair is treated with a drug and the other is control--. For examples 1 to 4, we use a partition of unitary length intervals; for the last three examples --5, 6 \& 7--, we use uniformly-dense intervals. The `"time"` column is taken as the observed times vector --`times`-- and the `"cens"` column as the censoring status vector --`delta`--:
 
-```
+```{r}
 data(gehan)
 times <- gehan$time[gehan$treat == "6-MP"]
 delta <- gehan$cens[gehan$treat == "6-MP"]
@@ -243,195 +284,150 @@ delta <- gehan$cens[gehan$treat == "6-MP"]
 
 Now that we have a time and censoring status vector, we can run several examples for this model. Default values are used for each function unless otherwise noted. Every example shows our estimate overlapped with the Nelson-Aalen / Kaplan-Meier estimator, so the user can compare them.
 
-### Example 1. Independence case. Unitary length intervals}
+### Example 1. Independence case. Unitary length intervals
 
-We obtain with our model the Nelson-Aalen and Kaplan-Meier estimators by defining $c_k$ as a null vector --through fixing `type.c = 1`--. A unitary partitioned axis is obtained by fixing `type.t = 2`. In Figure \ref{fig:G1} we show that our estimators --under independence-- return the same results as the Nelson-Aalen and Kaplan-Meier estimators.
+We obtain with our model the Nelson-Aalen and Kaplan-Meier estimators by defining $c_k$ as a null vector --through fixing `type.c = 1`--. A unitary partitioned axis is obtained by fixing `type.t = 2`. In @fig-G1 we show that our estimators --under independence-- return the same results as the Nelson-Aalen and Kaplan-Meier estimators.
 
-```
+```{r}
+#| label: fig-G1
+#| results: hide
+#| fig-cap: "Gamma Example 1 - Independence case. Unitary length intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG1 <- GaMRes(times, delta, type.t = 2, utao = 0:35, K = 35, type.c = 1, 
                iterations = 3000)
 GaPloth(ExG1, intervals = FALSE)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G11.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G12.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 1 - Independence case. Unitary length intervals}
-  \label{fig:G1}
-\end{figure}
 
 ### Example 2. Introducing dependence through c. Unitary length intervals
 
-The influence of $c$ --or `c.r`-- can be understood as a dependence parameter: the greater the value of each $c_k$, $k=0,1,2,...,K-1$, the higher the dependence between intervals $k$ and $k+1$. For this example, we assign a fixed value to vector $c$, so we use `type.c = 2`. Comparing with the previous example, we see that the estimates that were zero, now have a positive value --see Figures \ref{fig:G1} and \ref{fig:G2}--. Note  how this model compares to Example 5 --see Figure \ref{fig:G5}--. The difference between those examples is how the partition is defined.
+The influence of $c$ --or `c.r`-- can be understood as a dependence parameter: the greater the value of each $c_k$, $k=0,1,2,...,K-1$, the higher the dependence between intervals $k$ and $k+1$. For this example, we assign a fixed value to vector $c$, so we use `type.c = 2`. Comparing with the previous example, we see that the estimates that were zero, now have a positive value --see @fig-G1 and @fig-G2--. Note  how this model compares to Example 5 --see @fig-G5--. The difference between those examples is how the partition is defined.
 
-```
+```{r}
+#| label: fig-G2
+#| results: hide
+#| fig-cap: "Gamma Example 2 - Introducing dependence through c ($c_k=50, \\forall k$). Unitary length intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG2 <- GaMRes(times, delta, type.t = 2, utao = 0:35, K = 35, type.c = 2, 
                c.r = rep(50, 34), iterations = 3000)
 GaPloth(ExG2)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G21.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G22.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 2 - Introducing dependence through c ($c_k=50, \forall k$). Unitary length intervals}
-  \label{fig:G2}
-\end{figure}
 
-Additionally, we can get further detail on the Gibbs sampler with a diagnosis of the resulting Markov chain. We can run this diagnosis for each entry of $\lambda$, $u$, $c$ or $\epsilon$. In Figure \ref{fig:G2a} we show the diagnosis for $\lambda_6$ which includes the trace, the ergodic mean, the ACF function and the histogram for the generated chain.
+Additionally, we can get further detail on the Gibbs sampler with a diagnosis of the resulting Markov chain. We can run this diagnosis for each entry of $\lambda$, $u$, $c$ or $\epsilon$. In @fig-G2a we show the diagnosis for $\lambda_6$ which includes the trace, the ergodic mean, the ACF function and the histogram for the generated chain.
 
-```
+```{r}
+#| label: fig-G2a
+#| results: hide
+#| fig-cap: "Gamma Example 2 - Diagnosis for $\\lambda_6$"
 GaPlotDiag(ExG2, variable = "Lambda", pos = 6)
 ```
 
-\begin{figure}
-  \centering
-  \includegraphics[width=\textwidth]{G23.png}
-  \caption{Gamma Example 2 - Diagnosis for $\lambda_6$}
-  \label{fig:G2a}
-\end{figure}
 
 ### Example 3. Varying c through a distribution. Unitary length intervals
 
-As we reviewed, we can learn about the $\{c_k\}$ via assigning an exponential distribution with mean $\epsilon$. The estimates using $\epsilon = 1$ --`type.c = 3`-- and unitary length intervals --`type.t = 2`-- are shown in Figure \ref{fig:G3}. We can compare the hazard function with the previous example, where $c$ was fixed, and observe that because of the variability given to $c$, the change on the estimated values between two contiguous intervals are greater in this example. The survival function echoes the shape of the Kaplan-Meier with higher decrease rates. 
+As we reviewed, we can learn about the $\{c_k\}$ via assigning an exponential distribution with mean $\epsilon$. The estimates using $\epsilon = 1$ --`type.c = 3`-- and unitary length intervals --`type.t = 2`-- are shown in @fig-G3. We can compare the hazard function with the previous example, where $c$ was fixed, and observe that because of the variability given to $c$, the change on the estimated values between two contiguous intervals are greater in this example. The survival function echoes the shape of the Kaplan-Meier with higher decrease rates. 
 
-Comparing this example with Example 6 --Figure \ref{fig:G6}--, as with the previous example, the main difference is given by the partition of the time axis. This affects the estimates as we will note later.
+Comparing this example with Example 6 --@fig-G6--, as with the previous example, the main difference is given by the partition of the time axis. This affects the estimates as we will note later.
 
-```
+```{r}
+#| label: fig-G3
+#| results: hide
+#| fig-cap: "Gamma Example 3 - Varying $c$ through a distribution $c_k\\sim Ga(1,\\epsilon = 1$). Unitary length intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG3 <- GaMRes(times, delta, type.t = 2, utao = 0:35, K = 35, type.c = 3, epsilon = 1,
                iterations = 3000)
 GaPloth(ExG3)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G31.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G32.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 3 - Varying $c$ through a distribution $c_k\sim Ga(1,\epsilon = 1$). Unitary length intervals}
-  \label{fig:G3}
-\end{figure}
 
 ### Example 4. Using a hierarchical model to estimate c. Unitary intervals
 
-Previous example can be extended with a hierarchical model, assigning a distribution to $\epsilon ~ \sim Ga(a_0,b_0)$ with $a_0=b_0=0.01$. In order to set up the model we should set `type.c = 4`. The result displayed on Figure \ref{fig:G4} is a soft hazard function and a survival function that decreases faster than the Kaplan-Meier estimate.
+Previous example can be extended with a hierarchical model, assigning a distribution to $\epsilon ~ \sim Ga(a_0,b_0)$ with $a_0=b_0=0.01$. In order to set up the model we should set `type.c = 4`. The result displayed on @fig-G4 is a soft hazard function and a survival function that decreases faster than the Kaplan-Meier estimate.
 
-```
+```{r}
+#| label: fig-G4
+#| results: hide
+#| fig-cap: "Gamma Example 4 - Using a hierarchical model to estimate $c$. Unitary intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG4 <- GaMRes(times, delta, type.t = 2, utao = 0:35, K = 35, type.c = 4, 
                iterations = 3000)
 GaPloth(ExG4)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G41.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G42.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 4 - Using a hierarchical model to estimate $c$. Unitary intervals}
-  \label{fig:G4}
-\end{figure}
 
 ### Example 5. Introducing dependence through c. Equally dense intervals
 
-This example illustrates the same concept as Example 2 --how $c$ introduces dependence--, but with a different partition of the time axis. To get this partition we set `type.t = 1`. Figure \ref{fig:G5} shows that the survival function is close to the Kaplan-Meier estimate. The fact that it gets closer to the K-M estimates does not makes it a better estimate, we only could say that this partition yields, in average, a smaller hazard rate than the Example 2 built with a unitary length partition.
+This example illustrates the same concept as Example 2 --how $c$ introduces dependence--, but with a different partition of the time axis. To get this partition we set `type.t = 1`. @fig-G5 shows that the survival function is close to the Kaplan-Meier estimate. The fact that it gets closer to the K-M estimates does not makes it a better estimate, we only could say that this partition yields, in average, a smaller hazard rate than the Example 2 built with a unitary length partition.
 
-```
+```{r}
+#| label: fig-G5
+#| results: hide
+#| fig-cap: "Gamma Example 5 - Introducing dependence through $c$ ($c_k=50, \\forall k$). Equally dense intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG5 <- GaMRes(times, delta, type.t = 1, K = 8, type.c = 2, 
                c.r = rep(50, 7), iterations = 3000)
 GaPloth(ExG5)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G51.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G52.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 5 - Introducing dependence through $c$ ($c_k=50, \forall k$). Equally dense intervals}
-  \label{fig:G5}
-\end{figure}
 
 ### Example 6. Varying c through a distribution. Equally dense intervals
 
-We can compare this example on Figure \ref{fig:G6} with Example 3 --Figure \ref{fig:G3}--. We use less intervals, so the survival function is smoother. Our estimate decreases faster than the Kaplan-Meier estimate. 
+We can compare this example on @fig-G6 with Example 3 --@fig-G3--. We use less intervals, so the survival function is smoother. Our estimate decreases faster than the Kaplan-Meier estimate. 
 
-```
+```{r}
+#| label: fig-G6
+#| results: hide
+#| fig-cap: "Gamma Example 6 - Varying $c$ through a distribution $c_k\\sim Ga(1,\\epsilon = 1$). Equally dense intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG6 <- GaMRes(times, delta, type.t = 1, K = 8, type.c = 3,
                iterations=3000)
 GaPloth(ExG6)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G61.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G62.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 6 - Varying $c$ through a distribution $c_k\sim Ga(1,\epsilon = 1$). Equally dense intervals}
-  \label{fig:G6}
-\end{figure}
 
 ### Example 7. Using a hierarchical model to estimate c. Equally dense intervals
 
-The survival curve for this particular example results in a smoothed version of the Kaplan-Meier estimate (Figure \ref{fig:G7}). As with previous examples, it can be compared with the unitary partition example (see Example 4, Figure \ref{fig:G4}). 
+The survival curve for this particular example results in a smoothed version of the Kaplan-Meier estimate (@fig-G7). As with previous examples, it can be compared with the unitary partition example (see Example 4, @fig-G4). 
 
-```
+```{r}
+#| label: fig-G7
+#| results: hide
+#| fig-cap: "Gamma Example 7 - Using a hierarchical model to estimate $c$. Equally dense intervals"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExG7 <- GaMRes(times, delta, type.t = 1, K = 8, type.c = 4,
                iterations = 3000)
 GaPloth(ExG7)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G71.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{G72.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Gamma Example 7 - Using a hierarchical model to estimate $c$. Equally dense intervals}
-  \label{fig:G7}
-\end{figure}
 
-%\clearpage
+%
 
 ## Beta model examples 
 For this model, we use survival data on 26 psychiatric inpatients admitted to the University of Iowa hospitals during the years 1935-1948. This sample is part of a larger study of psychiatric inpatients discussed by Tsuang and Woolson (1977). We take the `"time"` column as the observed times vector --`times`-- and the `"death"` column as the censoring status vector --`delta`--:
 
-```
+```{r}
 data(psych)
 times <- psych$time
 delta <- psych$death
@@ -439,149 +435,118 @@ delta <- psych$death
 
 ### Example 1. Independence case
 
-As with the Gamma Example, we obtain the Nelson-Aalen and Kaplan-Meier estimators by defining $c_k$ as a null vector through fixing `type.c = 1` --see Figure \ref{fig:B1}-- The conclusion does not change: the independence case of our model results on the N-A and K-M estimators.
+As with the Gamma Example, we obtain the Nelson-Aalen and Kaplan-Meier estimators by defining $c_k$ as a null vector through fixing `type.c = 1` --see @fig-B1-- The conclusion does not change: the independence case of our model results on the N-A and K-M estimators.
 
-```
+```{r}
+#| label: fig-B1
+#| results: hide
+#| fig-cap: "Beta Example 1 - Independence case"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExB1 <- BeMRes(times, delta, type.c = 1, iterations = 3000)
 BePloth(ExB1, intervals = FALSE)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B11.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B12.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Beta Example 1 - Independence case}
-  \label{fig:B1}
-\end{figure}
  
 ### Example 2. Introducing dependence through c
 
-The influence of $c$ --or `c.r`-- can be also understood as a dependence parameter: the greater the value of each $c_k$, $k=0,1,2,...,K-1$, the higher the dependence between intervals $k$ and $k+1$. In this example, we fix each $c$ entry at 100. As we are defining vector $c$ with fixed values, we should fix `type.c = 2`. We see on Figure \ref{fig:B2} that the hazard function estimate turns smoother than on the previous example. The steps on the survival function appear to be more uniform than on the Kaplan-Meier estimate. 
+The influence of $c$ --or `c.r`-- can be also understood as a dependence parameter: the greater the value of each $c_k$, $k=0,1,2,...,K-1$, the higher the dependence between intervals $k$ and $k+1$. In this example, we fix each $c$ entry at 100. As we are defining vector $c$ with fixed values, we should fix `type.c = 2`. We see on @fig-B2 that the hazard function estimate turns smoother than on the previous example. The steps on the survival function appear to be more uniform than on the Kaplan-Meier estimate. 
  
-```
+```{r}
+#| label: fig-B2
+#| results: hide
+#| fig-cap: "Beta Example 2 - Introducing dependence through $c$ ($c_k=100, \\forall k)$"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExB2 <- BeMRes(times, delta, type.c = 2, c.r = rep(100, 39), 
                iterations = 3000)
 BePloth(ExB2)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B21.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B22.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Beta Example 2 - Introducing dependence through $c$ ($c_k=100, \forall k)$}
-  \label{fig:B2}
-\end{figure}
 
-Additionally, we can get further detail on the Gibbs sampler with a diagnosis of the resulting Markov chain. We can run this diagnosis for each entry from $\pi$, $u$, $c$ or $\epsilon$. In Figure \ref{fig:B2a} we show the diagnosis for $\pi_{10}$ which includes plot of the trace, the ergodic mean, the ACF function and the histogram of the chain.
+Additionally, we can get further detail on the Gibbs sampler with a diagnosis of the resulting Markov chain. We can run this diagnosis for each entry from $\pi$, $u$, $c$ or $\epsilon$. In @fig-B2a we show the diagnosis for $\pi_{10}$ which includes plot of the trace, the ergodic mean, the ACF function and the histogram of the chain.
 
-```
-BePlotDiag(ExB2, variable = "PI", pos = 6)
+```{r}
+#| label: fig-B2a
+#| results: hide
+#| fig-cap: "Beta Example 2 - Diagnosis for $\\pi_{10}$"
+BePlotDiag(ExB2, variable = "PI", pos = 10)
 ```
 
-\begin{figure}
-  \centering
-  \includegraphics[width=\textwidth]{B23.png}
-  \caption{Beta Example 2 - Diagnosis for $\pi_{10}$}
-  \label{fig:B2a}
-\end{figure}
 
 ### Example 3. Varying c through a distribution
 
-As with the gamma model, we can learn about the $\{c_k\}$ via assigning an exponential distribution with mean $\epsilon$. The estimates using $\epsilon = 1$ and unitary length intervals are shown on Figure \ref{fig:B3}. Note that the confidence intervals have widen: it is a signal that we have introduced variability to the model --because of the distribution assigned to $c$--.
+As with the gamma model, we can learn about the $\{c_k\}$ via assigning an exponential distribution with mean $\epsilon$. The estimates using $\epsilon = 1$ and unitary length intervals are shown on @fig-B3. Note that the confidence intervals have widen: it is a signal that we have introduced variability to the model --because of the distribution assigned to $c$--.
  
-```
+```{r}
+#| label: fig-B3
+#| results: hide
+#| fig-cap: "Beta Example 3 - Varying $c$ through a distribution $c_k\\sim Ga(1,\\epsilon = 1)$"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExB3 <- BeMRes(times, delta, type.c = 3, epsilon = 1, iterations = 3000)
 BePloth(ExB3)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B31.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B32.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Beta Example 3 - Varying $c$ through a distribution $c_k\sim Ga(1,\epsilon = 1)$}
-  \label{fig:B3}
-\end{figure}
 
 ### Example 4. Using a hierarchical model to estimate c
 
-The previous example can be extended with a hierarchical model, assigning a distribution to $\epsilon ~ \sim Ga(a_0,b_0)$, with $a_0=b_0=0.01$. In order to set up the model we should set `type.c = 4`. The result displayed on Figure \ref{fig:B4} is a soft hazard function and a survival function that decreases faster than the Kaplan-Meier estimate.
+The previous example can be extended with a hierarchical model, assigning a distribution to $\epsilon ~ \sim Ga(a_0,b_0)$, with $a_0=b_0=0.01$. In order to set up the model we should set `type.c = 4`. The result displayed on @fig-B4 is a soft hazard function and a survival function that decreases faster than the Kaplan-Meier estimate.
 
-```
+```{r}
+#| label: fig-B4
+#| results: hide
+#| fig-cap: "Beta Example 4 - Using a hierarchical model to estimate $c$"
+#| fig-subcap:
+#|   - "Hazard rates"
+#|   - "Survival function"
+#| layout-ncol: 1
 ExB4 <- BeMRes(times, delta, type.c = 4, iterations = 3000)
 BePloth(ExB4)
 ```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[a]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B41.png}
-    \caption{Hazard rates}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{B42.png}
-    \caption{Survival function}
-  \end{subfigure}
-  \caption{Beta Example 4 - Using a hierarchical model to estimate $c$}
-  \label{fig:B4}
-\end{figure}
 
-\clearpage
+
 
 ## Cox-gamma model example
 
 In this example, we simulate the data from a Weibull model, frequently used with continuous and non negative data. The advantage of setting a model is that we know in advance the results, so we can compare the estimates with the exact values from model. The Weibull model has the probability functions:
+
 $$
   h_0(t)=abt^{b-1}, S_0(t)=e^{-at^b}
 $$
 
 We construct the proportional hazard model as:
+
 $$
 h_i(t_i|Z_i)=h_0(t)e^{\theta 'Z_i}bt^{b-1}, S_i(t_i|Z_i)=exp\left\{-H_0(t_i)e^{\theta 'Z_i}\right\}
 $$
 
-Note that this Weibull proportional hazard model is also another Weibull model with parameters ($a_i^*=ae^{\theta 'Z_i},b$). Based on the previous densities and on fixed parameters $a,b,\theta_1$ and $\theta_2$ -these last two covariates are simulated from uniform distributions on the interval (0,1)-, we simulate $n$ observations. We gather the results of the model in a table --see Table \ref{cuad:weibull}--. $t_i|Z_i \sim Weibull(a_i^*, b)$ and $Z_i = (Z_{i1},Z_{i2})$ are the explanatory variables; $c_i$, the censoring time; $\delta_i$, censoring indicator, and $min\{t_i,c_i\}$ represents \emph{observed} values deeming censorship time.
+Note that this Weibull proportional hazard model is also another Weibull model with parameters ($a_i^*=ae^{\theta 'Z_i},b$). Based on the previous densities and on fixed parameters $a,b,\theta_1$ and $\theta_2$ -these last two covariates are simulated from uniform distributions on the interval (0,1)-, we simulate $n$ observations. We gather the results of the model in a table --see @tbl-weibull--. $t_i|Z_i \sim Weibull(a_i^*, b)$ and $Z_i = (Z_{i1},Z_{i2})$ are the explanatory variables; $c_i$, the censoring time; $\delta_i$, censoring indicator, and $min\{t_i,c_i\}$ represents \emph{observed} values deeming censorship time.
 
-\begin{table}
-  \centering
-	\begin{tabular}{|c| c| c| c| c| c| c|}
-		\hline
-		i & $t_i$ &$Z_{i1}\sim U(0,1)$ & $Z_{i2}\sim U(0,1)$   & $c_i\sim Exp(1)$ & $\delta_i=I(t_i>c_i)$ & $min\{t_i,c_i\}$ \\
-		\hline
- 		1 &$t_1$ & $Z_{11}$ & $Z_{12}$ &  $c_1$ & $\delta_1$ & $min\{t_1,c_1\}$  \\
- 		2 &$t_2$ & $Z_{21}$ & $Z_{22}$ &  $c_2$ & $\delta_2$ & $min\{t_2,c_2\}$  \\
- 		$\vdots$ & $\vdots$ &$\vdots$ &$\vdots$ &$\vdots$ &$\vdots$ &$\vdots$  \\
- 		$n$ &$t_n$ & $Z_{n1}$ & $Z_{n2}$ & $c_n$ & $\delta_n$ & $min\{t_n,c_n\}$  \\
-  		\hline
-	\end{tabular}
-	\caption{Weibull simulation model}
-	\label{cuad:weibull}
-\end{table}
+| $i$ | $t_i$ | $Z_{i1}\sim U(0,1)$ | $Z_{i2}\sim U(0,1)$ | $c_i\sim Exp(1)$ | $\delta_i=I(t_i>c_i)$ | $\min\{t_i,c_i\}$ |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | $t_1$ | $Z_{11}$ | $Z_{12}$ | $c_1$ | $\delta_1$ | $\min\{t_1,c_1\}$ |
+| 2 | $t_2$ | $Z_{21}$ | $Z_{22}$ | $c_2$ | $\delta_2$ | $\min\{t_2,c_2\}$ |
+| $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ |
+| $n$ | $t_n$ | $Z_{n1}$ | $Z_{n2}$ | $c_n$ | $\delta_n$ | $\min\{t_n,c_n\}$ |
 
-We generate a size $n=100$ sample based on the simulation model with parameters $a=$0.1, $b=1,\theta=(1,1)$ y $Z_i\sim U(0,1)$, $i=1,2$. The result is a table with $n=100$ observations.
+: Weibull simulation model {#tbl-weibull}
+
+
+We generate a size $n=100$ sample based on the simulation model with parameters $a=0.1$, $b=1,\theta=(1,1)$ and $Z_i\sim U(0,1)$, $i=1,2$. The result is a table with $n=100$ observations.
 
 On the other hand, we use almost every default parameter from `CGaMRes` excluding `K = 10` and `iterations = 3000`. Theoretically, our model should estimate a constant risk function at $a\times b=0.1$. 
 
 Below, we show the code for the Weibull model and the calls for the plots for the hazard and survival functions --command `CGaPloth(M)`--, the predictive distribution for an observation defined as the median of the data --`CGaPred(M)`--, and the plots for $\theta_1$ and $\theta_2$ --`PlotTheta(M)`--.
 
-```
+```{r}
 SampWeibull <- function(n, a = 10, b = 1, beta = c(1, 1)) {
   M <- matrix(0, ncol = 7, nrow = n)
   for(i in 1:n){
@@ -601,63 +566,44 @@ SampWeibull <- function(n, a = 10, b = 1, beta = c(1, 1)) {
 dat <- SampWeibull(100, 0.1, 1, c(1, 1))
 dat <- cbind(dat[, c(4, 6)], dat[, c(2, 3)])
 CG <- CGaMRes(dat, K = 10, iterations = 3000)
-CGaPloth(CG)
-CGaPlotDiag(CG, variable = "Theta", pos = 1)
-
 ```
 
-Because of the way we built the model, we can compare against theoretical results on the Weibull model. In Figure \ref{fig:CG1} we see that the hazard rate estimate is practically the same from t = 8 to t = 37. The estimate for the survival functions gets very close to the real value. Plots and histograms for $\theta$ from Figure \ref{fig:CG2} show estimated values for the regression coefficients $(\theta_1,\theta_2)$ and they are consistently near to 1. Finally, the plots from Figure \ref{fig:CG3} show the hazard rate estimate over a equally dense partition for a future individual where its explanatory variable is equal to the median of the observations --$x_F$--. Note that the effect over the hazard function is given by the product of the baseline hazard function and $\exp\{x_F'\theta\}$.
- 
-\begin{figure}
-  \centering
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{CG1.png}
-    \caption{Hazard rate estimate}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{CG2.png}
-    \caption{Survival function estimate}
-  \end{subfigure}
-  \caption{Cox-gamma example}
-  \label{fig:CG1}
-\end{figure}
+```{r}
+#| label: fig-CG1
+#| results: hide
+#| fig-cap: "Cox-gamma example"
+#| fig-subcap:
+#|   - "Hazard rate estimate (baseline)"
+#|   - "Hazard rate estimate for the median observation"
+#|   - "Survival function estimate (baseline)"
+#|   - "Survival function estimate for the median observation"
+#| layout-ncol: 2
+CGaPloth(CG)
+```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{CG3.png}
-    \caption{$\theta_1$ estimate}
-  \end{subfigure}
-  \begin{subfigure}[b]{\textwidth}\centering
-    \includegraphics[width=\textwidth]{CG4.png}
-    \caption{$\theta_2$ estimate}
-  \end{subfigure}
-  \caption{$\theta$ estimate on the Cox-gamma example}
-  \label{fig:CG2}
-\end{figure}
+```{r}
+#| label: fig-CG2
+#| results: hide
+#| fig-cap: "$\\theta$ estimate on the Cox-gamma example"
+#| fig-subcap:
+#|   - "$\\theta_1$ estimate"
+#|   - "$\\theta_2$ estimate"
+#| layout-ncol: 1
+CGaPlotDiag(CG, variable = "Theta", pos = 1)
+CGaPlotDiag(CG, variable = "Theta", pos = 2)
+```
 
-\begin{figure}
-  \centering
-  \begin{subfigure}{\textwidth}
-    \includegraphics[width=\textwidth]{CG5.png}
-  \end{subfigure}
-  \caption{Hazard rate estimate for the median on the Cox-gamma example}
-  \label{fig:CG3}
-\end{figure}
+Because of the way we built the model, we can compare against theoretical results on the Weibull model. In @fig-CG1 we see that the hazard rate estimate is practically the same from t = 8 to t = 37. The estimate for the survival functions gets very close to the real value. Plots and histograms for $\theta$ from @fig-CG2 show estimated values for the regression coefficients $(\theta_1,\theta_2)$ and they are consistently near to 1. Finally, the second and fourth panels of @fig-CG1 show the estimates for an individual whose explanatory variables equal the median of the observations --$x_F$--. Note that the effect over the hazard function is given by the product of the baseline hazard function and $\exp\{x_F'\theta\}$.
 
-\pagebreak
+# References
 
-\section{References}
-
-\begin{itemize}
-  \item{ \textsc{Freireich. E.J., et al.}, Estimation of Exponential Survival Probabilities with Concomitant Information, \textit{Biometrics}, {\bf 21}, pages: 826-838, 1965.}
-  \item{ \textsc{Gehan, E.A.}, A generalized Wilcoxon test for comparing arbitrarily single-censored samples, \textit{Biometrika}, {\bf 52}, pages: 687-696, 1965.}
-  \item{ \textsc{Hjort, N.L.}, Nonparametric Bayes estimators based on beta processes in models for life history data, \textit{Annals of Statistics}, {\bf 18}, p'ags: 1259-1294, 1990.}
-  \item{\textsc{Kaplan, E.L.} y \textsc{Meier, P.} Nonparametric estimation from incomplete observations, \textit{Journal of the American Statistical Association} {\bf 53}. 282, p'ags: 457-481, 1958.}
-    \item{\textsc{Klein. J.P.} y \textsc{Moeschberger, M.L.} Survival analysis: techniques for censored and truncated data, Springer Science \& Business Media, 2003.}
-  \item{ \textsc{Nieto-Barajas, L.E.} \& \textsc{Walker, S.G.}, Markov beta and gamma processes for modelling hazard rates, \textit{Scandinavian Journal of Statistics} no. {\bf 29}, pages 413-424, 2002.}
-  \item{ \textsc{Nieto-Barajas, L.E.}, Discrete time Markov gamma processes and time dependent covariates  in survival analysis, \textit{Bulletin of the International Statistical Institute 54th Session}, 2003.}
-  \item{ \textsc{Tsuang, M.T. and Woolson}, R.F. Mortality in Patients with Schizophrenia, Mania and Depression, \textit{British Journal of Psychiatry}, {\bf 130}, pages 162-166, 1977.}
-  \item{ \textsc{Walker, S.G.} y \textsc{Mallick, B.K.}, Hierarchical generalized linear models and frailty models with Bayesian nonparametric mixing, \textit{Journal of the Royal Statistical Society}, Series B {\bf 59}, p'ags: 845-860, 1997.}
-    \item{ \textsc{Woolson, R.F.}, Rank Tests and a One-Sample Log Rank Test for Comparing Observed Survival Data to a Standard Population, \textit{Biometrics}, {\bf 37}, pages: 687-696, 1981.}
-\end{itemize}
+- Freireich. E.J., et al., Estimation of Exponential Survival Probabilities with Concomitant Information, *Biometrics*, **21**, pages: 826-838, 1965.
+- Gehan, E.A., A generalized Wilcoxon test for comparing arbitrarily single-censored samples, *Biometrika*, **52**, pages: 687-696, 1965.
+- Hjort, N.L., Nonparametric Bayes estimators based on beta processes in models for life history data, *Annals of Statistics*, **18**, pp.: 1259-1294, 1990.
+- Kaplan, E.L. and Meier, P. Nonparametric estimation from incomplete observations, *Journal of the American Statistical Association* **53**. 282, pp.: 457-481, 1958.
+- Klein. J.P. and Moeschberger, M.L. Survival analysis: techniques for censored and truncated data, Springer Science & Business Media, 2003.
+- Nieto-Barajas, L.E. & Walker, S.G., Markov beta and gamma processes for modelling hazard rates, *Scandinavian Journal of Statistics* no. **29**, pages 413-424, 2002.
+- Nieto-Barajas, L.E., Discrete time Markov gamma processes and time dependent covariates  in survival analysis, *Bulletin of the International Statistical Institute 54th Session*, 2003.
+- Tsuang, M.T. and Woolson, R.F. Mortality in Patients with Schizophrenia, Mania and Depression, *British Journal of Psychiatry*, **130**, pages 162-166, 1977.
+- Walker, S.G. and Mallick, B.K., Hierarchical generalized linear models and frailty models with Bayesian nonparametric mixing, *Journal of the Royal Statistical Society*, Series B **59**, pp.: 845-860, 1997.
+- Woolson, R.F., Rank Tests and a One-Sample Log Rank Test for Comparing Observed Survival Data to a Standard Population, *Biometrics*, **37**, pages: 687-696, 1981.
