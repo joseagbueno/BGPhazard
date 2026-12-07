@@ -37,7 +37,7 @@ CGaLambdaSumm<-
     if(!is.null(new)) {
       names <- names(v$data)
       new <- tibble::as_tibble(new)
-      new <- dplyr::select(new, !!! colnames(data[,c(-1,-2)]))
+      new <- dplyr::select(new, !!! colnames(v$data[,c(-1,-2)]))
       Lambda.obs <- v$Lambda
       
       Lambda.obs <- purrr::map2(.x = Lambda.obs, .y =seq_len(nrow(new)),function(a,b){
@@ -47,10 +47,10 @@ CGaLambdaSumm<-
       })
       
       writeLines("Generating survival function estimates for new observations.")
-      pb <- dplyr::progress_estimated(length(v$s))
+      pb <- progress::progress_bar$new(total = length(v$s), format = "[:bar] :percent eta: :eta")
       
       S.obs <-  do.call(dplyr::bind_cols, purrr::map(v$s, function(s = .x){
-        pb$tick()$print()
+        pb$tick()
         tibble::as_tibble(matrix(data = purrr::map_dbl(purrr::map(purrr::cross2(seq_len(v$iterations),purrr::map2(Lambda.obs, tibble::as_tibble(t(new)),~list(.x,.y))), 
                                                                   .f= ~(s > tao[-1]) * tao[-1] * as.numeric(.x[[2]][[1]][.x[[1]],]) + 
                                                                     (s > tao[-length(tao)] & s <= tao[-1]) * s * as.numeric(.x[[2]][[1]][.x[[1]],])  -

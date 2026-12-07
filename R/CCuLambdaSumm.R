@@ -63,7 +63,7 @@ CCuLambdaSumm<-
                                                       nrow = v$iterations, ncol = nrow(new.x))),
                              paste0("new_obs_", seq_len(nrow(new.x))))
       writeLines("Generating survival function estimates for new observations.")
-      pb <- dplyr::progress_estimated(length(v$s))
+      pb <- progress::progress_bar$new(total = length(v$s), format = "[:bar] :percent eta: :eta")
       
       Lambda <- purrr::map2(.x = Lambda, .y =seq_len(nrow(new)),function(a,b){
         eff <- as.numeric(exp(Theta%*%as.numeric(new[b,])))
@@ -72,7 +72,7 @@ CCuLambdaSumm<-
       })
       
       S <-  do.call(dplyr::bind_cols, purrr::map(v$s, function(s = .x){
-        pb$tick()$print()
+        pb$tick()
         tibble::as_tibble(matrix(data = purrr::map_dbl(purrr::map(purrr::cross2(seq_len(v$iterations),purrr::map2(Lambda, tibble::as_tibble(t(new.x)),~list(.x,.y))), 
                                                                   .f= ~(s > tao[-1]) * tao[-1] * as.numeric(.x[[2]][[1]][.x[[1]],])+ 
                                                                     (s > tao[-length(tao)] & s <= tao[-1]) * s * as.numeric(.x[[2]][[1]][.x[[1]],]) -

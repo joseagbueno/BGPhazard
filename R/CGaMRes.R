@@ -12,9 +12,9 @@
 #' @param data Double tibble. Contains failure times in the first column,
 #' status indicator in the second, and, from the third to the last column, the
 #' covariate(s).
-#' @param type.t Integer. 1=computes uniformly-dense intervals; 2=length
-#' intervals defined by user and 3=same length intervals.
-#' @param length Integer. Interval length of the partition.
+#' @param type.t Integer. 1=computes uniformly-dense intervals; 2=
+#' partition arbitrarily defined by the user with parameter utao and 3=same length intervals.
+#' @param utao vector. Partition specified by the user when type.t = 2.
 #' @param K Integer. Partition length for the hazard function.
 #' @param alpha Nonnegative entry vector. Small entries are recommended in
 #' order to specify a non-informative prior distribution.
@@ -85,7 +85,7 @@
 #' 
 #' @export CGaMRes
 CGaMRes <-
-  function(data, type.t = 2, length = 1, K = 5, alpha = rep(0.01, K),
+  function(data, type.t = 3, K = 5, utao = NULL, alpha = rep(0.01, K),
            beta = rep(0.01, K), c.r = rep(1, K - 1), c.nu = 1, 
            var.theta.str = 25, var.theta.ini = 100,
            a.eps = 0.1, b.eps = 0.1, 
@@ -100,7 +100,7 @@ CGaMRes <-
     
     covar2 <- covar
     
-    median.obs <- purrr::map_df(covar, ~quantile(x = .x, probs = .5))
+    median.obs <- purrr::map_dbl(covar, ~quantile(x = .x, probs = .5, names = FALSE))
     
     k.const <- as.numeric(covar %>% dplyr::summarise_all(.funs = ~max(abs(.x))))
     covar %<>% purrr::modify2(.y = k.const, .f = ~.x/.y)
@@ -187,7 +187,7 @@ CGaMRes <-
     if (printtime != TRUE && printtime != FALSE) {
       stop ("Invalid argument: 'printtime' must be a logical value.")
     }
-    tao <- Tao(times, delta, type.t, K, length)
+    tao <- Tao(times, delta, type.t, K, utao)
     t.unc <- sort(times[delta==1])
     n <- readr::parse_integer(as.character(table(cut(t.unc,tao))))
     if (type.c == 3) {
@@ -206,10 +206,10 @@ CGaMRes <-
     lambda.r <- rep(0.1, K)
     theta <- rep(1, p)
     cat(paste("Iterating...", "\n"), sep = "")
-    pb <- dplyr::progress_estimated(iterations)
+    pb <- progress::progress_bar$new(total = iterations, format = "[:bar] :percent eta: :eta")
     covar <- as.matrix(covar)
     for(j in seq_len(iterations)) {
-      pb$tick()$print()
+      pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
       m <- CGaM(times, tao, K, covar, theta)
       lambda.r <- UpdLambda(alpha, beta, c.r, u.r, n, m)
@@ -242,7 +242,7 @@ CGaMRes <-
     rows <- nrow(Lambda)
     aux.median.obs <- as.numeric(median.obs)
     
-    Lambda.median.obs <- tibble::as_tibble(Lambda)
+    Lambda.median.obs <- tibble::as_tibble(Lambda, .name_repair = ~paste0("V", seq_along(.x)))
     eff <- as.numeric(exp(Theta%*%aux.median.obs))
     Lambda.median.obs <- dplyr::mutate_all(Lambda.median.obs,.f = ~.x*eff)
     
@@ -250,9 +250,9 @@ CGaMRes <-
     X <- as.matrix(unname(Lambda))
     
     writeLines(c("","Done.","Generating baseline survival function estimates."))
-    pb <- dplyr::progress_estimated(length(ss))
+    pb <- progress::progress_bar$new(total = length(ss), format = "[:bar] :percent eta: :eta")
     S <-  purrr::map(ss, function(s = .x){
-      pb$tick()$print()
+      pb$tick()
       do.call(base::c,purrr::map(seq_len(rows),.f= ~exp(-sum((s > tao[-1]) * tao[-1] * X[.x,] + 
                                                (s > tao[-length(tao)] & s <= tao[-1]) * s * X[.x,] -
                                                (s > tao[-length(tao)]) * tao[-(length(tao))] * X[.x,])
@@ -261,9 +261,9 @@ CGaMRes <-
     
     X.median.obs <- as.matrix(unname(Lambda.median.obs))
     writeLines(c("","Done.","Generating survival function estimates of the median observation."))
-    pb <- dplyr::progress_estimated(length(ss))
+    pb <- progress::progress_bar$new(total = length(ss), format = "[:bar] :percent eta: :eta")
     S.median.obs <-  purrr::map(ss, function(s = .x){
-      pb$tick()$print()
+      pb$tick()
       do.call(base::c,purrr::map(seq_len(rows),.f= ~exp(-sum((s > tao[-1]) * tao[-1] * X.median.obs[.x,] + 
                                                         (s > tao[-length(tao)] & s <= tao[-1]) * s * X.median.obs[.x,] -
                                                         (s > tao[-length(tao)]) * tao[-(length(tao))] * X.median.obs[.x,])
@@ -272,7 +272,7 @@ CGaMRes <-
     # H[2:rows, 2:101] <- -log(S[2:rows, 2:101])
     S <- purrr::map(.x = 1, ~S)
     S.median.obs <- purrr::map(.x = 1, ~S.median.obs)
-    Lambda <- purrr::map(.x = 1, ~tibble::as_tibble(Lambda))
+    Lambda <- purrr::map(.x = 1, ~tibble::as_tibble(Lambda, .name_repair = ~paste0("V", seq_along(.x))))
     Lambda.median.obs <- purrr::map(.x = 1, ~Lambda.median.obs) 
     cat(paste("Done.", "\n"), sep = "")
     if (printtime) {

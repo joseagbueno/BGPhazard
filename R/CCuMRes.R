@@ -218,9 +218,9 @@ CCuMRes <-
     theta <- rep(0, p)
     delta.r <- rep(0, p2)
     cat(paste("Iterating...", "\n"), sep = "")
-    pb <- dplyr::progress_estimated(iterations)
+    pb <- progress::progress_bar$new(total = iterations, format = "[:bar] :percent eta: :eta")
     for(j in seq_len(iterations)) {
-      pb$tick()$print()
+      pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
       W <- CCuW(theta, times, K, covs.x, tao, ind)
       IDW <- purrr::map2(W, .y = z, ~(seq_len(K) <= .y)*.x)
@@ -283,10 +283,10 @@ CCuMRes <-
     
     
     writeLines(c("","Done.","Generating cure rate for the median observation."))
-    pb <- dplyr::progress_estimated(rows)
+    pb <- progress::progress_bar$new(total = rows, format = "[:bar] :percent eta: :eta")
     Pi.m <- do.call(base::c, purrr::map(seq_len(rows), 
                                  .f = ~ {
-                                   pb$tick()$print()
+                                   pb$tick()
                                    exp(-sum(exp(sum(Theta[.x,] * aux.median.obs.x)) * (tao[-1] - tao[-length(tao)]) * 
                                               Lambda.median.obs[.x,])
                                    )}))
@@ -295,10 +295,10 @@ CCuMRes <-
     
     ss <- max(tao) * seq.int(0, 100) / 100
     
-    pb <- dplyr::progress_estimated(length(ss))
+    pb <- progress::progress_bar$new(total = length(ss), format = "[:bar] :percent eta: :eta")
     
     S <- purrr::map_dfc(ss, function(s = .x){
-      pb$tick()$print()
+      pb$tick()
       do.call(base::c, purrr::map(seq_len(rows), .f= ~exp(-sum((s > tao[-1]) * tao[-1] * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)) +
                                                           (s > tao[-length(tao)] & s <= tao[-1]) * s * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)) -
                                                           (s > tao[-length(tao)]) * tao[-(length(tao))] * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)))
@@ -315,9 +315,9 @@ CCuMRes <-
       print(procTime <- proc.time() - tInit)
     }
     if(type.c == 4) {
-      X = list(Lambda = tibble::as_tibble(Lambda), Lambda.m = Lambda.median.obs,
+      X = list(Lambda = tibble::as_tibble(Lambda, .name_repair = ~paste0("V", seq_along(.x))), Lambda.m = Lambda.median.obs,
                U = U, C = C, Theta = Theta, Delta = Delta, Z.m = z_median.obs, Pi.m = Pi.m, Epsilon = Epsilon)} else { 
-                 X = list(Lambda = tibble::as_tibble(Lambda), Lambda.m = Lambda.median.obs, U = U, C = C, Theta = Theta, Delta = Delta, Z = Z, Z.m = z_median.obs, Pi.m = Pi.m)
+                 X = list(Lambda = tibble::as_tibble(Lambda, .name_repair = ~paste0("V", seq_along(.x))), Lambda.m = Lambda.median.obs, U = U, C = C, Theta = Theta, Delta = Delta, Z = Z, Z.m = z_median.obs, Pi.m = Pi.m)
                }
     
     X <- tibble::enframe(X)

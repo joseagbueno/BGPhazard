@@ -75,7 +75,7 @@ BePloth <-
         ggplot2::scale_color_manual(values = c("black","#b22222")) +
         ggplot2::guides(color = ggplot2::guide_legend(title = "")) +
         ggplot2::guides(color = ggplot2::guide_legend(title = "")) +
-        ggplot2::xlab("Time") + ggplot2::ylab("Hazard rate") + ggplot2::scale_alpha_continuous(guide = F) + 
+        ggplot2::xlab("Time") + ggplot2::ylab("Hazard rate") + ggplot2::scale_alpha_continuous(guide = "none") +
         ggplot2::ggtitle(paste0("Estimate of hazard rates with intervals at ",confidence * 100,"% of credibility")) +
         ggthemes::theme_tufte() +
         ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"),
@@ -90,7 +90,7 @@ BePloth <-
         ggplot2::geom_line(ggplot2::aes(x = (tao[-(K+1)] + tao[-1])/2, y = mean, color = "Hazard Function")) +
         ggplot2::scale_color_manual(values = c("black","#b22222")) +
         ggplot2::guides(color = ggplot2::guide_legend(title = "")) +
-        ggplot2::xlab("Time") + ggplot2::ylab("Hazard rate") + ggplot2::scale_alpha_continuous(guide = F) + 
+        ggplot2::xlab("Time") + ggplot2::ylab("Hazard rate") + ggplot2::scale_alpha_continuous(guide = "none") +
         ggplot2::ggtitle(paste0("Estimate of hazard rates with intervals at ",confidence * 100,"%  of credibility")) +
         ggthemes::theme_tufte() +
         ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"),

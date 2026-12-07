@@ -6,9 +6,9 @@
 \usage{
 CGaMRes(
   data,
-  type.t = 2,
-  length = 1,
+  type.t = 3,
   K = 5,
+  utao = NULL,
   alpha = rep(0.01, K),
   beta = rep(0.01, K),
   c.r = rep(1, K - 1),
@@ -30,10 +30,10 @@ CGaMRes(
 status indicator in the second, and, from the third to the last column, the
 covariate(s).}
 
-\item{type.t}{Integer. 1=computes uniformly-dense intervals; 2=length
-intervals defined by user and 3=same length intervals.}
+\item{type.t}{Integer. 1=computes uniformly-dense intervals; 2=
+partition arbitrarily defined by the user with parameter utao and 3=same length intervals.}
 
-\item{length}{Integer. Interval length of the partition.}
+\item{utao}{vector. Partition specified by the user when type.t = 2.}
 
 \item{K}{Integer. Partition length for the hazard function.}
 

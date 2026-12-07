@@ -142,9 +142,9 @@ BeMRes <-
     U <- matrix(NA, nrow = iterations, ncol = (K - 1))
     C <- matrix(NA, nrow = iterations, ncol = (K - 1))
     Pi.r <- rep(0.1, K)
-    pb <- dplyr::progress_estimated(iterations)
+    pb <- progress::progress_bar$new(total = iterations, format = "[:bar] :percent eta: :eta")
     for(j in seq_len(iterations)) {
-      pb$tick()$print()
+      pb$tick()
       u.r <- BeUpdU(alpha, beta, c.r, Pi.r)
       Pi.r <- UpdPi(alpha, beta, c.r, u.r, n, m)
       if (type.c == 3 || type.c == 4) {
@@ -166,7 +166,7 @@ BeMRes <-
         sep = "")
     rows <- nrow(PI)
     s <- seq_len(K)
-    S <- tibble::as_tibble(do.call(rbind,unname(purrr::map_dfr(purrr::map(tibble::as_tibble(t(PI)) ,~purrr::accumulate(.x,`+`)),~exp(-.x)))))
+    S <- tibble::as_tibble(do.call(rbind,unname(purrr::map_dfr(purrr::map(tibble::as_tibble(t(PI), .name_repair = ~paste0("V", seq_along(.x))) ,~purrr::accumulate(.x,`+`)),~exp(-.x)))))
     if (printtime) {
       cat(">>> Total processing time (sec.):\n")
       print(procTime <- proc.time() - tInit)

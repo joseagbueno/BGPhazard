@@ -174,9 +174,9 @@ CuMRes <-
     Pi <- rep(NA, iterations) #iniciar vector de probabilidades
     k.star <- min(which(max(times[delta==1]) <= tao)) - 1 #k m?s grande donde hay al menos una observaci?n exacta
     z <- k.star # inicial para tiempo de quiebre
-    pb <- dplyr::progress_estimated(iterations)
+    pb <- progress::progress_bar$new(total = iterations, format = "[:bar] :percent eta: :eta")
     for(j in seq_len(iterations)) {
-      pb$tick()$print()
+      pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
       lambda.r <- CuUpdLambda(alpha, beta, c.r, u.r, n, m, z)
       mu <- rgamma(1, shape = a.mu + z - 1, rate = b.mu + 1) # simular mu
@@ -212,9 +212,9 @@ CuMRes <-
     s <- max(tao) * seq.int(0,100) / 100
     
     X <- as.matrix(unname(Lambda))
-    pb <- dplyr::progress_estimated(length(s))
+    pb <- progress::progress_bar$new(total = length(s), format = "[:bar] :percent eta: :eta")
     S <- purrr::map(s, function(s = .x){
-      pb$tick()$print()
+      pb$tick()
       do.call(base::c, purrr::map(seq_len(rows),.f= ~exp(-sum((s > tao[-1]) * tao[-1] * X[.x,] + 
                                                          (s > tao[-length(tao)] & s <= tao[-1]) * s * X[.x,] -
                                                          (s > tao[-length(tao)]) * tao[-(length(tao))] * X[.x,])

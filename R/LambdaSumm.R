@@ -14,11 +14,12 @@ LambdaSumm <-
     pr <- (1 - confidence) / 2
     S <- v$S
     
+   
     SUM.h <- tibble::tibble(a=seq_len(K),
-                    b=v$Lambda %>% tibble::as_tibble() %>% purrr::map_dbl(mean),
-                    c=v$Lambda %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = pr),
-                    d=v$Lambda %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = 0.5),
-                    e=v$Lambda %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = 1 - pr)
+                    b=v$Lambda %>% tibble::as_tibble(.name_repair = "minimal") %>% purrr::map_dbl(mean),
+                    c=v$Lambda %>% tibble::as_tibble(.name_repair = "minimal") %>% purrr::map_dbl(quantile, probs = pr),
+                    d=v$Lambda %>% tibble::as_tibble(.name_repair = "minimal") %>% purrr::map_dbl(quantile, probs = 0.5),
+                    e=v$Lambda %>% tibble::as_tibble(.name_repair = "minimal") %>% purrr::map_dbl(quantile, probs = 1 - pr)
     ) %>% rlang::set_names(c("k", "mean",  "lower", "median", "upper"))
     
     

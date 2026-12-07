@@ -169,9 +169,9 @@ GaMRes<-
     U <- matrix(NA, nrow = iterations, ncol = K - 1)
     C <- matrix(NA, nrow = iterations, ncol = K - 1)
     lambda.r <- rep(0.1, K)
-    pb <- dplyr::progress_estimated(iterations)
+    pb <- progress::progress_bar$new(total = iterations, format = "[:bar] :percent eta: :eta")
     for(j in 1:iterations) {
-      pb$tick()$print()
+      pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
       lambda.r <- UpdLambda(alpha, beta, c.r, u.r, n, m)
       if (type.c == 3 || type.c == 4) {
@@ -196,9 +196,9 @@ GaMRes<-
     rows <- nrow(Lambda)
     s <- max(tao) * seq.int(0,100) / 100
     X <- as.matrix(unname(Lambda))
-    pb <- dplyr::progress_estimated(length(s))
+    pb <- progress::progress_bar$new(total = length(s), format = "[:bar] :percent eta: :eta")
     S <-purrr::map(s,function(s = .x){
-      pb$tick()$print()
+      pb$tick()
       do.call(base::c,purrr::map(seq_len(rows) ,.f= ~exp(-sum((s > tao[-1]) * tao[-1] * X[.x,] + 
                                                 (s > tao[-length(tao)] & s <= tao[-1]) * s * X[.x,] -
                                                 (s > tao[-length(tao)]) * tao[-(length(tao))] * X[.x,])
