@@ -25,7 +25,7 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 | 6b06a69 | yes | `CGaPloth(new_obs)` fixed, `cross2`/`lift` replaced, numeric tests |
 | dff54fb | yes | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog (section 5) |
 | 6fbc29f | next push | Roxygen: `@return` on 12 functions, `CCuPloth` block fixed, titles, package help page, runnable `\donttest` examples (section 5) |
-| next | next push | `man/`, `NAMESPACE` regenerated with roxygen2 8.1.2 (section 5) |
+| 071ea27 | yes | `man/`, `NAMESPACE` regenerated with roxygen2 8.1.2 (section 5) |
 
 **Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, data sets, `NAMESPACE`.
 
@@ -140,6 +140,7 @@ Current suite: 70 expectations, 0 failures, 3 warnings (the deliberate "`c.r` re
 - `.gitignore`: added `agents/` (private notes such as the backlog stay untracked) and `BGPhazard.Rproj`.
 - This file lives in the repo root as `CHANGELOG.md` and is listed in `.Rbuildignore`, so it is not shipped in the package (R would try to parse a `NEWS.md` and expects a different format).
 - `core.autocrlf=false` set locally in this repo only; it fixes phantom "modified" files.
+- Tidy-up: `MD5` (CRAN-generated checksums) untracked and ignored; `NAMESPACE` removed from `.gitignore` (it is tracked); CRAN-only fields (`Repository`, `Date/Publication`, `NeedsCompilation`) removed from `DESCRIPTION`; `README.md` rewritten (install, example, pointers to the vignettes).
 - `BGPhazard.Rproj` shows as modified from time to time; that is RStudio, not a code change.
 
 ---
