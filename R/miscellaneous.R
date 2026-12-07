@@ -73,3 +73,19 @@ cum_h <- function(t, partition, lambda) {
   return(cumhaz)
   
 }
+
+# Replacement for the deprecated purrr::cross2(): every pair list(x, y), with
+# `.x` varying fastest. Tibbles/data frames are crossed column by column.
+cross_pairs <- function(.x, .y) {
+  .x <- as.list(.x)
+  .y <- as.list(.y)
+  out <- vector("list", length(.x) * length(.y))
+  k <- 1L
+  for (j in seq_along(.y)) {
+    for (i in seq_along(.x)) {
+      out[[k]] <- list(.x[[i]], .y[[j]])
+      k <- k + 1L
+    }
+  }
+  out
+}

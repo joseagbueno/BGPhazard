@@ -41,26 +41,26 @@ CCuLambdaSumm<-
       new.x <- dplyr::select(new, !!! colnames(v$covs.x))
       new.y <- dplyr::select(new, !!! colnames(v$covs.y))
       
-      Z <- matrix(data = (purrr::map_int(purrr::map(purrr::map(purrr::cross2(tibble::as_tibble(t(new.y)),
-                                                                      tibble::as_tibble(t(v$Delta))),
-                                                               purrr::lift(`*`)),
+      Z <- matrix(data = (purrr::map_int(purrr::map(purrr::map(cross_pairs(tibble::as_tibble(t(new.y), .name_repair = ~paste0("V", seq_along(.x))),
+                                                                      tibble::as_tibble(t(v$Delta), .name_repair = ~paste0("V", seq_along(.x)))),
+                                                               ~ .x[[1]] * .x[[2]]),
                                                     ~exp(sum(.x))),
                                          ~rpois(n = 1, lambda = .x)) + 1 ),
                   nrow = v$iterations, ncol = nrow(new.y), byrow = T)
       Z[Z>v$K] <- v$K
-      Z <- rlang::set_names(tibble::as_tibble(Z),
+      Z <- rlang::set_names(tibble::as_tibble(Z, .name_repair = "minimal"),
                             paste0("new_obs_", seq_len(nrow(new.y)))) 
       
       
-      Lambda <-  purrr::map_dfc(purrr::cross2(seq_len(v$K), Z),~ dplyr::pull((.x[[1]] <= .x[[2]])*Lambda[,.x[[1]]],1))
+      Lambda <-  purrr::map_dfc(cross_pairs(seq_len(v$K), Z),~ dplyr::pull((.x[[1]] <= .x[[2]])*Lambda[,.x[[1]]],1))
       Lambda <-  purrr::map(seq_len(ncol(Lambda)/v$K), ~tibble::as_tibble(Lambda[,seq_len(v$K) + (.x-1)*v$K]))
       
       
-      Pi <- rlang::set_names(tibble::as_tibble(matrix(purrr::map2_dbl(purrr::map_dfc(purrr::cross2(seq_len(v$iterations),tibble::as_tibble(t(new.x))),
+      Pi <- rlang::set_names(tibble::as_tibble(matrix(purrr::map2_dbl(purrr::map_dfc(cross_pairs(seq_len(v$iterations),tibble::as_tibble(t(new.x), .name_repair = ~paste0("V", seq_along(.x)))),
                                                                                      .f = ~ exp(sum(Theta[.x[[1]],] * .x[[2]])) * (tao[-1] - tao[-length(tao)])),
-                                                                      .y =  tibble::as_tibble(t(purrr::reduce(purrr::map(Lambda, ~rlang::set_names(.x,paste0("V",seq_len(v$K)))), dplyr::bind_rows))), 
+                                                                      .y =  tibble::as_tibble(t(purrr::reduce(purrr::map(Lambda, ~rlang::set_names(.x,paste0("V",seq_len(v$K)))), dplyr::bind_rows)), .name_repair = ~paste0("V", seq_along(.x))), 
                                                                       .f = ~exp(-sum(.x*.y))),
-                                                      nrow = v$iterations, ncol = nrow(new.x))),
+                                                      nrow = v$iterations, ncol = nrow(new.x)), .name_repair = "minimal"),
                              paste0("new_obs_", seq_len(nrow(new.x))))
       writeLines("Generating survival function estimates for new observations.")
       pb <- progress::progress_bar$new(total = length(v$s), format = "[:bar] :percent eta: :eta")
@@ -73,12 +73,12 @@ CCuLambdaSumm<-
       
       S <-  do.call(dplyr::bind_cols, purrr::map(v$s, function(s = .x){
         pb$tick()
-        tibble::as_tibble(matrix(data = purrr::map_dbl(purrr::map(purrr::cross2(seq_len(v$iterations),purrr::map2(Lambda, tibble::as_tibble(t(new.x)),~list(.x,.y))), 
+        tibble::as_tibble(matrix(data = purrr::map_dbl(purrr::map(cross_pairs(seq_len(v$iterations),purrr::map2(Lambda, tibble::as_tibble(t(new.x), .name_repair = ~paste0("V", seq_along(.x))),~list(.x,.y))), 
                                                                   .f= ~(s > tao[-1]) * tao[-1] * as.numeric(.x[[2]][[1]][.x[[1]],])+ 
                                                                     (s > tao[-length(tao)] & s <= tao[-1]) * s * as.numeric(.x[[2]][[1]][.x[[1]],]) -
                                                                     (s > tao[-length(tao)]) * tao[-(length(tao))] * as.numeric(.x[[2]][[1]][.x[[1]],]) 
         ), ~exp(-sum(.x))),
-        ncol = nrow(new.x), byrow = F))
+        ncol = nrow(new.x), byrow = F), .name_repair = ~paste0("V", seq_along(.x)))
       }))
       
       
