@@ -32,7 +32,7 @@
 #' # data(BMTKleinbook)
 #' # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
 #' #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#' #                        type.t = 2, K = 72, length = 30,
+#' #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
 #' #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
 #' #                        var.delta.str = .1, var.theta.str = 1,
 #' #                        var.delta.ini = 100, var.theta.ini = 100,
@@ -78,7 +78,7 @@ CCuPlotDiag <-
     if(variable %in% c("Lambda.m")){
       MAT <- rlang::set_names(dplyr::select(MAT[[1]],pos), "V1")
     } else{
-      MAT <- rlang::set_names(dplyr::select(tibble::as_tibble(MAT),pos), "V1") 
+      MAT <- rlang::set_names(dplyr::select(tibble::as_tibble(MAT, .name_repair = ~paste0("V", seq_along(.x))),pos), "V1") 
     }
     
     
@@ -109,7 +109,7 @@ CCuPlotDiag <-
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
     acf.aux <- acf(MAT, plot  = F)
     
-    c <- ggplot2::ggplot(tibble::as_tibble(cbind(acf.aux$lag, acf.aux$acf))) + 
+    c <- ggplot2::ggplot(tibble::as_tibble(cbind(acf.aux$lag, acf.aux$acf), .name_repair = ~paste0("V", seq_along(.x)))) + 
       ggplot2::geom_segment(ggplot2::aes(x = V1, xend = V1, y = V2, yend = 0)) + 
       ggplot2::labs(x = "Lag", y ="ACF")+
       ggplot2::ggtitle("Autocorrelation function") +

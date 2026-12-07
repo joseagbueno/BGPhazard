@@ -234,7 +234,7 @@ CGaMRes <-
     U <- U[seq(burn.in + 1, iterations, thinning), ]
     C <- C[seq(burn.in + 1, iterations, thinning), ]
     if (type.c == 4) Epsilon <- Epsilon[seq(burn.in + 1, iterations, thinning)]
-    Theta <- Theta[seq(burn.in + 1, iterations, thinning), ]
+    Theta <- Theta[seq(burn.in + 1, iterations, thinning), , drop = FALSE]
     Theta <- sweep(Theta, MARGIN=2,k.const, `/`)
     
     

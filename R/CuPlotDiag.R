@@ -29,7 +29,7 @@
 #' # times<-crm3$times
 #' # delta<-crm3$delta
 #' # res <- CuMRes(times, delta, type.t = 2, 
-#' #                   K = 100, length = .1, alpha = rep(1, 100  ), 
+#' #                   K = 100, utao = seq(0, 10, 0.1), alpha = rep(1, 100  ), 
 #' #                   beta = rep(1, 100),c.r = rep(50, 99), 
 #' #                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)
 #' # CuPlotDiag(M = res, variable = "Mu")
@@ -62,14 +62,14 @@ CuPlotDiag <-
     MAT <- extract(M, c("simulations",variable))
     if(variable %in% c("Epsilon","Mu","Pi","Z")){
       pos = 1
-      MAT <- tibble::as_tibble(matrix(MAT, nrow = extract(M, "iterations"), ncol = 1))
+      MAT <- tibble::as_tibble(matrix(MAT, nrow = extract(M, "iterations"), ncol = 1), .name_repair = ~paste0("V", seq_along(.x)))
       
     }
     if(variable == "Lambda"){
       MAT <- rlang::set_names(dplyr::select(MAT, pos), "V1")
     } 
     if(variable %in% c("U","C")){
-      MAT <- rlang::set_names(dplyr::select(tibble::as_tibble(MAT), pos), "V1")
+      MAT <- rlang::set_names(dplyr::select(tibble::as_tibble(MAT, .name_repair = ~paste0("V", seq_along(.x))), pos), "V1")
     }
     
     var <- switch(variable, Lambda = expression(lambda),
@@ -92,7 +92,7 @@ CuPlotDiag <-
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
     acf.aux <- acf(MAT, plot  = F)
-    c <- ggplot2::ggplot(tibble::as_tibble(cbind(acf.aux$lag, acf.aux$acf))) + 
+    c <- ggplot2::ggplot(tibble::as_tibble(cbind(acf.aux$lag, acf.aux$acf), .name_repair = ~paste0("V", seq_along(.x)))) + 
       ggplot2::geom_segment(ggplot2::aes(x = V1, xend = V1, y = V2, yend = 0)) + ggplot2::labs(x = "Lag", y ="ACF")+
       ggplot2::ggtitle("Autocorrelation function") +
       ggthemes::theme_tufte() +

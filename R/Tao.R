@@ -4,8 +4,11 @@ function(times, delta, type.t, K, utao) {
   if (type.t == 1) {
     n <- length(t.unc)
     if (n > K) {
-      tao <- c(0, quantile(x = t.unc, probs = (1:(K-1)) / (K-1), names = FALSE), max(times))
-      if (type.t == 1 && length(unique(tao)) != length(tao)) {
+      # Quantile 1 of t.unc is max(t.unc); if the longest time is uncensored
+      # that equals max(times) and the last interval has zero length.
+      probs <- if (max(times) > max(t.unc)) (1:(K-1)) / (K-1) else (1:(K-1)) / K
+      tao <- c(0, quantile(x = t.unc, probs = probs, names = FALSE), max(times))
+      if (length(unique(tao)) != length(tao)) {
         warning("Too many repeated observations. Zero-length intervals may
                 appear.")
       }

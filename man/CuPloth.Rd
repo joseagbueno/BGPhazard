@@ -61,7 +61,7 @@ with their corresponding credible intervals.
 # data(crm3)
     # times<-crm3$times
     # delta<-crm3$delta
-    # res <- CuMRes(times, delta, type.t = 2, length = .1,
+    # res <- CuMRes(times, delta, type.t = 2, utao = seq(0, 10, 0.1),
     #                   K = 100, alpha = rep(1, 100  ),
     #                   beta = rep(1, 100),c.r = rep(50, 99),
     #                   iterations = 100, burn.in = 10, thinning = 1, type.c = 2)

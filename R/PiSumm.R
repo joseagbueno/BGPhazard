@@ -16,10 +16,10 @@ PiSumm <-
     S <- v$S
     
     SUM.h <- tibble::tibble(a=seq_len(K),
-                    b=v$PI %>% tibble::as_tibble() %>% purrr::map_dbl(mean),
-                    c=v$PI %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = pr),
-                    d=v$PI %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = 0.5),
-                    e=v$PI %>% tibble::as_tibble() %>% purrr::map_dbl(quantile, probs = 1 - pr)
+                    b=v$PI %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% purrr::map_dbl(mean),
+                    c=v$PI %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% purrr::map_dbl(quantile, probs = pr),
+                    d=v$PI %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% purrr::map_dbl(quantile, probs = 0.5),
+                    e=v$PI %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% purrr::map_dbl(quantile, probs = 1 - pr)
     ) %>% rlang::set_names(c("k", "mean",  "lower", "median", "upper"))
     
     

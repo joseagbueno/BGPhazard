@@ -71,7 +71,7 @@
 #' # data(BMTKleinbook)
 #'     # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
 #'     #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-#'     #                        type.t = 2, K = 72, length = 30,
+#'     #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
 #'     #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
 #'     #                        var.delta.str = .1, var.theta.str = 1,
 #'     #                        var.delta.ini = 100, var.theta.ini = 100,
@@ -254,10 +254,10 @@ CCuMRes <-
     U <- U[seq(burn.in + 1, iterations, thinning), ]
     C <- C[seq(burn.in + 1, iterations, thinning), ]
     Z <- Z[seq(burn.in + 1, iterations, thinning), ]
-    Theta <- Theta[seq(burn.in + 1, iterations, thinning), ]
+    Theta <- Theta[seq(burn.in + 1, iterations, thinning), , drop = FALSE]
     Theta <- sweep(Theta, MARGIN=2,k.const, `/`)
     
-    Delta <- Delta[seq(burn.in + 1, iterations, thinning), ]
+    Delta <- Delta[seq(burn.in + 1, iterations, thinning), , drop = FALSE]
     Delta <- sweep(Delta, MARGIN=2,k.const, `/`)
     if (type.c == 4) Epsilon <- Epsilon[seq(burn.in + 1, iterations, thinning)]
     

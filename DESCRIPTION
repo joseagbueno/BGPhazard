@@ -15,7 +15,7 @@ Depends:
 Imports: 
     Brobdingnag,
     dplyr,
-    ggplot2,
+    ggplot2 (>= 3.4.0),
     ggthemes,
     gridExtra,
     magrittr,

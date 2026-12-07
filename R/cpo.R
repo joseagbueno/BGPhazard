@@ -45,7 +45,7 @@ cpo <- function(res){
     cut(aux$tao,labels = F,include.lowest = T) %>%
     purrr::map2_dbl(.y = aux$times[aux$delta == 1] %>%
                cut(aux$s,labels = F,include.lowest = T), 
-             ~(mean(((tibble::as_tibble(aux$lambda) %>% dplyr::pull(.x)) * (aux$S %>% purrr::pluck(.y)))^(-1)))^(-1)
+             ~(mean(((tibble::as_tibble(aux$lambda, .name_repair = ~paste0("V", seq_along(.x))) %>% dplyr::pull(.x)) * (aux$S %>% purrr::pluck(.y)))^(-1)))^(-1)
     )
   
   censored <- aux$times[aux$delta == 0] %>%

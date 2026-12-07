@@ -61,7 +61,7 @@ and the cure proportion estimates with their corresponding credible intervals.
 # data(BMTKleinbook)
     # res <- CCuMRes(BMTKleinbook, covs.x = c("tTransplant","hodgkin","karnofsky","waiting"),
     #                covs.y = c("tTransplant","hodgkin","karnofsky","waiting"),
-    #                        type.t = 2, K = 72, length = 30,
+    #                        type.t = 2, K = 72, utao = seq(0, 2160, 30),
     #                        alpha = rep(2,72), beta = rep(2,72), c.r = rep(50, 71), type.c = 2,
     #                        var.delta.str = .1, var.theta.str = 1,
     #                        var.delta.ini = 100, var.theta.ini = 100,

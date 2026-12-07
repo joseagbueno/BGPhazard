@@ -139,7 +139,7 @@ CGaPloth <-
       t<-survival::Surv(times,delta)
       xfitc<-survival::coxph(as.formula(sprintf("t~%s",paste(names(data),collapse = "+"))),data=data)
       data.b <- rep(0,ncol(data)) %>% matrix(nrow = 1,byrow = T) %>% 
-        tibble::as_tibble() %>% rlang::set_names(names(data))
+        tibble::as_tibble(.name_repair = "minimal") %>% rlang::set_names(names(data))
       data.m <- data %>% dplyr::summarise_all(median)
       new <- rbind(data.b,data.m,new_obs)
       

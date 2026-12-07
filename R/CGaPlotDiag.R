@@ -61,9 +61,9 @@ CGaPlotDiag <-
       MAT <- matrix(MAT, nrow = M %>% extract("iterations"), ncol = 1) %>% tibble::as_tibble()
     } else{
       if(variable %in% c("Lambda")){
-        MAT %<>% purrr::pluck(1) %>% tibble::as_tibble %>% dplyr::select(pos) %>% rlang::set_names("V1")
+        MAT %<>% purrr::pluck(1) %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% dplyr::select(dplyr::all_of(pos)) %>% rlang::set_names("V1")
       } else{
-        MAT %<>% tibble::as_tibble() %>% dplyr::select(pos) %>% rlang::set_names("V1")  
+        MAT %<>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% dplyr::select(dplyr::all_of(pos)) %>% rlang::set_names("V1")  
       }
       
     }
@@ -86,7 +86,7 @@ CGaPlotDiag <-
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
     acf.aux <- acf(MAT, plot  = F)
-    c <- cbind(acf.aux$lag, acf.aux$acf) %>% tibble::as_tibble() %>% ggplot2::ggplot() + 
+    c <- cbind(acf.aux$lag, acf.aux$acf) %>% tibble::as_tibble(.name_repair = ~paste0("V", seq_along(.x))) %>% ggplot2::ggplot() + 
       ggplot2::geom_segment(ggplot2::aes(x = V1, xend = V1, y = V2, yend = 0)) + ggplot2::labs(x = "Lag", y ="ACF")+
       ggplot2::ggtitle("Autocorrelation function") +
       ggthemes::theme_tufte() +

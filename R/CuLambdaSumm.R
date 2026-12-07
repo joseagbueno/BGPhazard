@@ -35,8 +35,8 @@ CuLambdaSumm <-
                 c("t", "S^(t)",  "lower", "median", "upper"))
     
     prop.pi <- v$Pi
-    prop.pi <- dplyr::rename(tibble::as_tibble(t(c(mean(prop.pi), quantile(prop.pi, c(pr, 0.5, 1 - pr))))), "mean" = "V1")
+    prop.pi <- dplyr::rename(tibble::as_tibble(t(c(mean(prop.pi), quantile(prop.pi, c(pr, 0.5, 1 - pr)))), .name_repair = ~paste0("V", seq_along(.x))), "mean" = "V1")
     z <- v$Z
-    z <- dplyr::rename(tibble::as_tibble(t(c(mean(z), quantile(z, c(pr, 0.5, 1 - pr))))), "mean" = "V1")
+    z <- dplyr::rename(tibble::as_tibble(t(c(mean(z), quantile(z, c(pr, 0.5, 1 - pr)))), .name_repair = ~paste0("V", seq_along(.x))), "mean" = "V1")
     out <- tibble::enframe(list(SUM.h = SUM.h, SUM.S = SUM.S, SUM.pi = prop.pi, SUM.z = z))
   }
