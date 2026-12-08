@@ -54,7 +54,7 @@
 #'
 #' @export CGaPloth
 CGaPloth <-
-  function(M, new_obs = NULL, type.h= "segment", coxSurv = T, intervals = T,
+  function(M, new_obs = NULL, type.h= "segment", coxSurv = TRUE, intervals = TRUE,
            confidence = 0.95, summary = FALSE) {
     SUM <- CGaLambdaSumm(M, new = new_obs, confidence)
     h <- extract(SUM, "SUM.h")
@@ -140,9 +140,9 @@ CGaPloth <-
     if(coxSurv){
       t<-survival::Surv(times,delta)
       xfitc<-survival::coxph(as.formula(sprintf("t~%s",paste(names(data),collapse = "+"))),data=data)
-      data.b <- rep(0,ncol(data)) %>% matrix(nrow = 1,byrow = T) %>% 
+      data.b <- rep(0,ncol(data)) %>% matrix(nrow = 1,byrow = TRUE) %>% 
         tibble::as_tibble(.name_repair = "minimal") %>% rlang::set_names(names(data))
-      data.m <- data %>% dplyr::summarise_all(median)
+      data.m <- data %>% dplyr::summarise(dplyr::across(dplyr::everything(), median))
       new <- rbind(data.b,data.m,new_obs)
       
       S.graf<- purrr::map(seq_len(nrow(new)),~{
@@ -153,7 +153,7 @@ CGaPloth <-
         if(km.data$time[1]!= 0){
           km.data <- dplyr::bind_rows(tibble::tibble(time = 0, surv = 1),km.data)
         }
-        S.graf[[.x]] + ggplot2::geom_step(data = km.data,na.rm = T, ggplot2::aes(x = time,y = surv), color = "#b22222") + 
+        S.graf[[.x]] + ggplot2::geom_step(data = km.data,na.rm = TRUE, ggplot2::aes(x = time,y = surv), color = "#b22222") + 
           ggplot2::scale_color_manual(limits = c("Model estimate","Cox proportional hazards"),
                                       values = c("black","#b22222")) 
       })

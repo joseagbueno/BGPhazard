@@ -63,7 +63,7 @@
 #'
 #' @export CCuPloth
 CCuPloth <-
-  function(M, new_obs = NULL, type.h= "segment",qn = 0.5, intervals = T,
+  function(M, new_obs = NULL, type.h= "segment",qn = 0.5, intervals = TRUE,
            confidence = 0.95, summary = FALSE) {
     SUM <- CCuLambdaSumm(M, new = new_obs, confidence)
     h <- extract(SUM, "SUM.h")
@@ -91,10 +91,10 @@ CCuPloth <-
         ggplot2::geom_vline(xintercept = round(tao[quantile(Z,qn)+1],2), linetype = "dotted") +
         ggplot2::annotate("text",x = round(tao[dplyr::pull(SUM.Z, 4) + 1],2), y = max(h$upper),
                           label = paste0(expression(tau[z])," ==", round(tao[quantile(Z,qn)+1],2)),
-                          hjust = -.1, vjust = 1,parse = T) +
+                          hjust = -.1, vjust = 1,parse = TRUE) +
         ggplot2::annotate("text",x = round(tao[dplyr::pull(SUM.Z, 4) + 1],2), y = max(h$upper),
                           label = paste0(expression(pi)," == ", round(dplyr::pull(SUM.Pi, mean),2)),
-                          hjust = -.1, vjust = 2.5,parse = T) +
+                          hjust = -.1, vjust = 2.5,parse = TRUE) +
         ggthemes::theme_tufte() +
         ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
       if(intervals){
@@ -117,10 +117,10 @@ CCuPloth <-
         ggplot2::geom_vline(xintercept = round(tao[quantile(Z,qn)+1],2), linetype = "dotted") +
         ggplot2::annotate("text",x = round(tao[dplyr::pull(SUM.Z, 4) + 1],2), y = max(h$upper),
                           label = paste0(expression(tau[z])," ==", round(tao[quantile(Z,qn)+1],2)),
-                          hjust = -.1, vjust = 1,parse = T) +
+                          hjust = -.1, vjust = 1,parse = TRUE) +
         ggplot2::annotate("text",x = round(tao[dplyr::pull(SUM.Z, 4) + 1],2), y = max(h$upper),
                           label = paste0(expression(pi)," == ", round(dplyr::pull(SUM.Pi, mean),2)),
-                          hjust = -.1, vjust = 2.5,parse = T) +
+                          hjust = -.1, vjust = 2.5,parse = TRUE) +
         ggthemes::theme_tufte() +
         ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
       if(intervals){
@@ -144,10 +144,10 @@ CCuPloth <-
         ggplot2::geom_hline(yintercept = round(dplyr::pull(SUM.Pi, mean),4), linetype = "dotted") +
         ggplot2::annotate("text",x = round(tao[dplyr::pull(SUM.Z, 4) + 1],2), y = 1,
                           label = paste0(expression(tau[z])," ==", round(tao[quantile(Z,qn)+1],2)),
-                          hjust = -.1, vjust = 1,parse = T) +
+                          hjust = -.1, vjust = 1,parse = TRUE) +
         ggplot2::annotate("text",x = 0, y = round(dplyr::pull(SUM.Pi, mean),4),
                           label = paste0(expression(pi)," == ", round(dplyr::pull(SUM.Pi, mean),4)),
-                          hjust = 0, vjust = -2.5,parse = T) +
+                          hjust = 0, vjust = -2.5,parse = TRUE) +
         ggthemes::theme_tufte() +
         ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
       if(intervals){

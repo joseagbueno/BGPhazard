@@ -110,7 +110,7 @@ CCuMRes <-
     
     median.obs <- covar %>% dplyr::summarise(dplyr::across(dplyr::everything(),~quantile(x = .x, probs = .5)))
     
-    k.const <- as.numeric(covar %>% dplyr::summarise_all(.funs = ~max(abs(.x))))
+    k.const <- as.numeric(covar %>% dplyr::summarise(dplyr::across(dplyr::everything(), ~max(abs(.x)))))
     covar %<>% purrr::modify2(.y = k.const, .f = ~.x/.y)
     
     
@@ -222,7 +222,7 @@ CCuMRes <-
     Z <- matrix(NA, nrow = iterations, ncol = ind)
     Delta <- matrix(NA, nrow = iterations, ncol = p)
     k_i <- rep(1, length(times))
-    k_i[delta==1] <- as.numeric(cut(times[delta==1],tao,labels = seq_len(length(tao)-1),include.lowest = T,right = T))
+    k_i[delta==1] <- as.numeric(cut(times[delta==1],tao,labels = seq_len(length(tao)-1),include.lowest = TRUE,right = TRUE))
     z <- k_i
     lambda.r <- rep(0.1, K)
     theta <- rep(0, p)
@@ -317,7 +317,7 @@ CCuMRes <-
     
     S <- purrr::map(.x = 1, ~S)
     eff <- as.numeric(exp(Theta%*%aux.median.obs.x))
-    Lambda.median.obs <- dplyr::mutate_all(Lambda.median.obs,.f = ~.x*eff)
+    Lambda.median.obs <- dplyr::mutate(Lambda.median.obs, dplyr::across(dplyr::everything(), ~.x*eff))
     Lambda.median.obs <- purrr::map(.x = 1, ~Lambda.median.obs)
     cat(c("\n","Done.", "\n"), sep = "")
     if (printtime) {

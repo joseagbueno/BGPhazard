@@ -33,8 +33,8 @@ estimated hazard and survival functions of each model.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/EAMI91/BGPhazard}
-  \item Report bugs at \url{https://github.com/EAMI91/BGPhazard/issues}
+  \item \url{https://github.com/joseagbueno/BGPhazard}
+  \item Report bugs at \url{https://github.com/joseagbueno/BGPhazard/issues}
 }
 
 }

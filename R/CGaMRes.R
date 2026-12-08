@@ -111,7 +111,7 @@ CGaMRes <-
     
     median.obs <- purrr::map_dbl(covar, ~quantile(x = .x, probs = .5, names = FALSE))
     
-    k.const <- as.numeric(covar %>% dplyr::summarise_all(.funs = ~max(abs(.x))))
+    k.const <- as.numeric(covar %>% dplyr::summarise(dplyr::across(dplyr::everything(), ~max(abs(.x)))))
     covar %<>% purrr::modify2(.y = k.const, .f = ~.x/.y)
     
     covar <- as.matrix(covar)
@@ -253,7 +253,7 @@ CGaMRes <-
     
     Lambda.median.obs <- tibble::as_tibble(Lambda, .name_repair = ~paste0("V", seq_along(.x)))
     eff <- as.numeric(exp(Theta%*%aux.median.obs))
-    Lambda.median.obs <- dplyr::mutate_all(Lambda.median.obs,.f = ~.x*eff)
+    Lambda.median.obs <- dplyr::mutate(Lambda.median.obs, dplyr::across(dplyr::everything(), ~.x*eff))
     
     ss <- max(tao) * seq.int(0,100) / 100
     X <- as.matrix(unname(Lambda))

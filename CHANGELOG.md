@@ -85,7 +85,10 @@ Behaviour unchanged unless noted. These become errors when the upstream packages
 | `.data$col` in `select()`/`rename()` | `"col"` | `R/plot_summaries.R` | tidyselect 1.2.0 |
 | `purrr::cross2()` / `purrr::lift()` | internal `cross_pairs()` (`R/miscellaneous.R`, same ordering) | `CGaLambdaSumm`, `CCuLambdaSumm` | purrr 1.0.0. `CCuLambdaSumm` summaries numerically identical (fixed seeds) |
 
-Still open (see backlog): `mutate_all`/`summarise_all`, `purrr::map_dfr/map_dfc`.
+| `mutate_all()` / `summarise_all()` | `mutate()` / `summarise()` with `across(everything(), ...)` | `CCuLambdaSumm`, `CCuMRes`, `CGaLambdaSumm`, `CGaMRes`, `CGaPloth` | dplyr 1.1.0 superseded |
+| `T` / `F` | `TRUE` / `FALSE` in function defaults and calls | 17 files in `R/`, Rd usage regenerated | `T`/`F` can be reassigned |
+
+Golden tests (section 6) pass unchanged after these edits, so results are identical. Still open (see backlog): `purrr::map_dfr/map_dfc` (superseded, still work).
 
 ---
 
@@ -130,8 +133,10 @@ Upstream has `test-BSBInit.R`, `test-miscellaneous.R`, `test-sample_omega.R`, `t
 | `test-models.R` | `GaMRes` with `utao`, `GaMRes` error without `utao`, `BeMRes`, `CGaMRes` defaults, no tibble warning in `LambdaSumm`, `*Ploth` builds without deprecation warnings |
 | `test-regressions.R` | One test per bug fix in section 2 (including `Tao()` unchanged when the longest time is censored) |
 | `test-coverage-extra.R` | `GaMRes` `type.c = 1` against the conjugate gamma posterior mean; Cox-gamma coefficient recovery on a simulated model; `CuMRes` with `utao`; `CCuMRes`; `cpo`; `BSB*`; `new_obs` for `CGaPloth`/`CCuPloth`; `cross_pairs` |
+| `test-golden.R` + `helper-golden.R` + `golden/golden.rds` | Fixed-seed "golden" fingerprints (mean of every numeric element) for `GaMRes` (2 settings), `BeMRes`, `CuMRes`, `CGaMRes`, `CCuMRes`, `BSBHaz`. Any refactor that changes a number fails. Regenerate deliberately with `tests/testthat/golden/make-golden.R` |
+| `test-numeric.R` | `BeMRes` `type.c = 1` against the conjugate beta posterior mean; `CuMRes` recovers a simulated 40% cure fraction |
 
-Current suite: 70 expectations, 0 failures, 3 warnings (the deliberate "`c.r` redefined" message). `R CMD check --ignore-vignettes`: Status OK, 0 errors/warnings/notes. A smoke run of every exported function: 41/41 calls run (the one error was in the smoke script itself).
+Current suite: 76 expectations, 0 failures, 3 warnings (the deliberate "`c.r` redefined" message). `R CMD check --ignore-vignettes`: Status OK, 0 errors/warnings/notes. A smoke run of every exported function: 41/41 calls run (the one error was in the smoke script itself).
 
 ---
 

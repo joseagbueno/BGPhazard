@@ -9,7 +9,7 @@ CCuPloth(
   new_obs = NULL,
   type.h = "segment",
   qn = 0.5,
-  intervals = T,
+  intervals = TRUE,
   confidence = 0.95,
   summary = FALSE
 )

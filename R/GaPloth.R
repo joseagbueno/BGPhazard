@@ -63,7 +63,7 @@
 #'
 #' @export GaPloth
 GaPloth <-
-  function(M, type.h = "segment", addSurvival = T, intervals = T,
+  function(M, type.h = "segment", addSurvival = TRUE, intervals = TRUE,
            confidence = 0.95, summary = FALSE) {
     SUM <- LambdaSumm(M, confidence)
     s <- SUM %>% tibble::deframe()
@@ -138,13 +138,13 @@ GaPloth <-
         ggplot2::scale_color_manual(limits = c("Hazard Function","Nelson-Aalen based estimate"),
                            values = c("black","#b22222")) 
       
-      S <- S + ggplot2::geom_step(data = km.data,na.rm = T, ggplot2::aes(x = time,y = surv), color = "#b22222") + 
+      S <- S + ggplot2::geom_step(data = km.data,na.rm = TRUE, ggplot2::aes(x = time,y = surv), color = "#b22222") + 
         ggplot2::scale_color_manual(limits = c("Model estimate","Kaplan Meier"),
                            values = c("black","#b22222")) 
       
       if(intervals){
-        S <- S + ggplot2::geom_step(data = km.data, na.rm = T, ggplot2::aes(x = time, y = lower), alpha = 0.5, color = "#b22222", linetype = "dashed") + 
-          ggplot2::geom_step(data = km.data, na.rm = T, ggplot2::aes(x = time, y = upper), alpha = 0.5, color = "#b22222", linetype = "dashed")
+        S <- S + ggplot2::geom_step(data = km.data, na.rm = TRUE, ggplot2::aes(x = time, y = lower), alpha = 0.5, color = "#b22222", linetype = "dashed") + 
+          ggplot2::geom_step(data = km.data, na.rm = TRUE, ggplot2::aes(x = time, y = upper), alpha = 0.5, color = "#b22222", linetype = "dashed")
       }
     }
     

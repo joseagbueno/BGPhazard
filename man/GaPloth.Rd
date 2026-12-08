@@ -7,8 +7,8 @@
 GaPloth(
   M,
   type.h = "segment",
-  addSurvival = T,
-  intervals = T,
+  addSurvival = TRUE,
+  intervals = TRUE,
   confidence = 0.95,
   summary = FALSE
 )

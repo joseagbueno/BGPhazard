@@ -95,7 +95,7 @@ CuPlotDiag <-
       ggplot2::ylab(var) +
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
-    acf.aux <- acf(MAT, plot  = F)
+    acf.aux <- acf(MAT, plot  = FALSE)
     c <- ggplot2::ggplot(tibble::as_tibble(cbind(acf.aux$lag, acf.aux$acf), .name_repair = ~paste0("V", seq_along(.x)))) + 
       ggplot2::geom_segment(ggplot2::aes(x = V1, xend = V1, y = V2, yend = 0)) + ggplot2::labs(x = "Lag", y ="ACF")+
       ggplot2::ggtitle("Autocorrelation function") +

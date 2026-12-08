@@ -46,7 +46,7 @@ CCuLambdaSumm<-
                                                                ~ .x[[1]] * .x[[2]]),
                                                     ~exp(sum(.x))),
                                          ~rpois(n = 1, lambda = .x)) + 1 ),
-                  nrow = v$iterations, ncol = nrow(new.y), byrow = T)
+                  nrow = v$iterations, ncol = nrow(new.y), byrow = TRUE)
       Z[Z>v$K] <- v$K
       Z <- rlang::set_names(tibble::as_tibble(Z, .name_repair = "minimal"),
                             paste0("new_obs_", seq_len(nrow(new.y)))) 
@@ -67,7 +67,7 @@ CCuLambdaSumm<-
       
       Lambda <- purrr::map2(.x = Lambda, .y =seq_len(nrow(new)),function(a,b){
         eff <- as.numeric(exp(Theta%*%as.numeric(new[b,])))
-        a <- dplyr::mutate_all(a,.f = ~.x*eff)
+        a <- dplyr::mutate(a, dplyr::across(dplyr::everything(), ~.x*eff))
         return(a)
       })
       
@@ -78,7 +78,7 @@ CCuLambdaSumm<-
                                                                     (s > tao[-length(tao)] & s <= tao[-1]) * s * as.numeric(.x[[2]][[1]][.x[[1]],]) -
                                                                     (s > tao[-length(tao)]) * tao[-(length(tao))] * as.numeric(.x[[2]][[1]][.x[[1]],]) 
         ), ~exp(-sum(.x))),
-        ncol = nrow(new.x), byrow = F), .name_repair = ~paste0("V", seq_along(.x)))
+        ncol = nrow(new.x), byrow = FALSE), .name_repair = ~paste0("V", seq_along(.x)))
       }))
       
       
@@ -91,31 +91,31 @@ CCuLambdaSumm<-
     pr <- (1 - confidence) / 2
     
     SUM.h <- purrr::map(Lambda, ~rlang::set_names(tibble::tibble(seq_len(v$K),
-                                                                 purrr::map_dbl(.x, mean,na.rm = T),
-                                                                 purrr::map_dbl(.x, quantile, probs = pr, na.rm = T),
-                                                                 purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = T),
-                                                                 purrr::map_dbl(.x, quantile, probs = 1 - pr, na.rm = T)
+                                                                 purrr::map_dbl(.x, mean,na.rm = TRUE),
+                                                                 purrr::map_dbl(.x, quantile, probs = pr, na.rm = TRUE),
+                                                                 purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = TRUE),
+                                                                 purrr::map_dbl(.x, quantile, probs = 1 - pr, na.rm = TRUE)
     ), 
     c("k", "mean",  "lower", "median", "upper")))
     
     
     SUM.S <- purrr::map(S, ~ rlang::set_names(tibble::tibble(v$s,
-                                                      purrr::map_dbl(.x, mean, na.rm = T),
-                                                      purrr::map_dbl(.x, quantile, probs = pr, na.rm = T), 
-                                                      purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = T), 
-                                                      purrr::map_dbl(.x, quantile, probs = 1-pr, na.rm = T)),
+                                                      purrr::map_dbl(.x, mean, na.rm = TRUE),
+                                                      purrr::map_dbl(.x, quantile, probs = pr, na.rm = TRUE), 
+                                                      purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = TRUE), 
+                                                      purrr::map_dbl(.x, quantile, probs = 1-pr, na.rm = TRUE)),
                                        c("t", "S^(t)",  "lower", "median", "upper")))
     
-    SUM.Pi <-  purrr::map(Pi, ~rlang::set_names(tibble::tibble(mean(.x, na.rm=T), 
-                                                               quantile(.x, probs = pr,na.rm=T),
-                                                               quantile(.x, probs = 0.5,na.rm=T),
-                                                               quantile(.x, probs = 1 - pr,na.rm=T)),
+    SUM.Pi <-  purrr::map(Pi, ~rlang::set_names(tibble::tibble(mean(.x, na.rm=TRUE), 
+                                                               quantile(.x, probs = pr,na.rm=TRUE),
+                                                               quantile(.x, probs = 0.5,na.rm=TRUE),
+                                                               quantile(.x, probs = 1 - pr,na.rm=TRUE)),
                                                 c("mean",  "lower", "median", "upper")))
     
-    z <- purrr::map(Z, ~rlang::set_names(tibble::tibble(mean(.x,na.rm=T), 
-                                                        quantile(.x, probs = pr,na.rm=T),
-                                                        quantile(.x, probs = 0.5,na.rm=T),
-                                                        quantile(.x, probs = 1 - pr,na.rm=T)),
+    z <- purrr::map(Z, ~rlang::set_names(tibble::tibble(mean(.x,na.rm=TRUE), 
+                                                        quantile(.x, probs = pr,na.rm=TRUE),
+                                                        quantile(.x, probs = 0.5,na.rm=TRUE),
+                                                        quantile(.x, probs = 1 - pr,na.rm=TRUE)),
                                          c("mean",  "lower", "median", "upper")))
     
     out <- tibble::enframe(list(SUM.h = SUM.h, SUM.S = SUM.S, SUM.z = z, SUM.pi = SUM.Pi, K = nrow(new),

@@ -7,8 +7,8 @@
 BePloth(
   M,
   type.h = "dot",
-  add.survival = T,
-  intervals = T,
+  add.survival = TRUE,
+  intervals = TRUE,
   confidence = 0.95,
   summary = FALSE
 )

@@ -41,7 +41,7 @@ CGaLambdaSumm<-
       Lambda.base <- v$Lambda[[1]]
       Lambda.obs <- purrr::map(seq_len(nrow(new)), function(b) {
         eff <- as.numeric(exp(Theta %*% as.numeric(new[b, ])))
-        dplyr::mutate_all(Lambda.base, .f = ~.x * eff)
+        dplyr::mutate(Lambda.base, dplyr::across(dplyr::everything(), ~.x * eff))
       })
       
       writeLines("Generating survival function estimates for new observations.")
@@ -54,7 +54,7 @@ CGaLambdaSumm<-
                                                                     (s > tao[-length(tao)] & s <= tao[-1]) * s * as.numeric(.x[[2]][[1]][.x[[1]],])  -
                                                                     (s > tao[-length(tao)]) * tao[-(length(tao))] * as.numeric(.x[[2]][[1]][.x[[1]],]) 
         ), ~exp(-sum(.x))),
-        ncol = nrow(new), byrow = F), .name_repair = ~paste0("V", seq_along(.x)))
+        ncol = nrow(new), byrow = FALSE), .name_repair = ~paste0("V", seq_along(.x)))
       }))
       
       
@@ -67,19 +67,19 @@ CGaLambdaSumm<-
     pr <- (1 - confidence) / 2
     Lambda <- c(Lambda.b,Lambda.m,Lambda.obs)
     SUM.h <- purrr::map(Lambda, ~rlang::set_names(tibble::tibble(a=seq_len(v$K),
-                                                         b=purrr::map_dbl(.x, mean,na.rm = T),
-                                                         c=purrr::map_dbl(.x, quantile, probs = pr, na.rm = T),
-                                                         d=purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = T),
-                                                         e=purrr::map_dbl(.x, quantile, probs = 1 - pr, na.rm = T)
+                                                         b=purrr::map_dbl(.x, mean,na.rm = TRUE),
+                                                         c=purrr::map_dbl(.x, quantile, probs = pr, na.rm = TRUE),
+                                                         d=purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = TRUE),
+                                                         e=purrr::map_dbl(.x, quantile, probs = 1 - pr, na.rm = TRUE)
     ), 
     c("k", "mean",  "lower", "median", "upper")))
     
     S <- c(S.b,S.m,S.obs)
     SUM.S <- purrr::map(S, ~ rlang::set_names(tibble::tibble(a=v$s,
-                                                             b=purrr::map_dbl(.x, mean, na.rm = T),
-                                                             c=purrr::map_dbl(.x, quantile, probs = pr, na.rm = T), 
-                                                             d=purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = T), 
-                                                             e=purrr::map_dbl(.x, quantile, probs = 1-pr, na.rm = T)),
+                                                             b=purrr::map_dbl(.x, mean, na.rm = TRUE),
+                                                             c=purrr::map_dbl(.x, quantile, probs = pr, na.rm = TRUE), 
+                                                             d=purrr::map_dbl(.x, quantile, probs = 0.5, na.rm = TRUE), 
+                                                             e=purrr::map_dbl(.x, quantile, probs = 1-pr, na.rm = TRUE)),
                                               c("t", "S^(t)",  "lower", "median", "upper")))
     
     out <- tibble::enframe(list(SUM.h = SUM.h, SUM.S = SUM.S, K = nrow(new)))

@@ -7,7 +7,7 @@
 CuPloth(
   M,
   type.h = "segment",
-  intervals = T,
+  intervals = TRUE,
   confidence = 0.95,
   qn = 0.5,
   summary = FALSE,

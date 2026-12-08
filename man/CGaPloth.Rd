@@ -9,8 +9,8 @@ CGaPloth(
   M,
   new_obs = NULL,
   type.h = "segment",
-  coxSurv = T,
-  intervals = T,
+  coxSurv = TRUE,
+  intervals = TRUE,
   confidence = 0.95,
   summary = FALSE
 )

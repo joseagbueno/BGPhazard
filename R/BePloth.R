@@ -56,7 +56,7 @@
 #'
 #' @export BePloth
 BePloth <-
-  function(M, type.h = "dot", add.survival = T, intervals = T,
+  function(M, type.h = "dot", add.survival = TRUE, intervals = TRUE,
            confidence = 0.95, summary = FALSE) {
     SUM <- PiSumm(M, confidence)
     s <- SUM %>% tibble::deframe()
@@ -102,7 +102,7 @@ BePloth <-
       }
     }
     
-    S <- s$SUM.S %>% ggplot2::ggplot() + ggplot2::geom_step(na.rm = T, ggplot2::aes(x = t, y = `S^(t)`,color = "Model estimate")) + 
+    S <- s$SUM.S %>% ggplot2::ggplot() + ggplot2::geom_step(na.rm = TRUE, ggplot2::aes(x = t, y = `S^(t)`,color = "Model estimate")) + 
       ggplot2::scale_color_manual(limits = c("Model estimate","Kaplan-Meier"),values = c("black","#b22222")) +
       ggplot2::guides(color = ggplot2::guide_legend(title = "")) +
       ggplot2::scale_y_continuous(limits = c(0,1)) + 
@@ -113,8 +113,8 @@ BePloth <-
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"),
                      legend.position = "bottom")
     if(intervals){
-      S <- S + ggplot2::geom_step(na.rm = T, ggplot2::aes(x = t, y = lower), alpha = 0.5, linetype = "dashed") + 
-        ggplot2::geom_step(na.rm = T, ggplot2::aes(x = t, y = upper), alpha = 0.5, linetype = "dashed")
+      S <- S + ggplot2::geom_step(na.rm = TRUE, ggplot2::aes(x = t, y = lower), alpha = 0.5, linetype = "dashed") + 
+        ggplot2::geom_step(na.rm = TRUE, ggplot2::aes(x = t, y = upper), alpha = 0.5, linetype = "dashed")
     }
     
     if(add.survival){
@@ -128,10 +128,10 @@ BePloth <-
       na.data <- tibble::tibble(time = fit$time, h.est = fit$n.event / fit$n.risk)
       h <- h + ggplot2::geom_point(data = na.data, ggplot2::aes(x = time, y = h.est, color = "Nelson-Aalen based estimate"))
       
-      S <- S + ggplot2::geom_step(data = km.data, na.rm = T, ggplot2::aes(x = time,y = surv, color = "Kaplan-Meier")) 
+      S <- S + ggplot2::geom_step(data = km.data, na.rm = TRUE, ggplot2::aes(x = time,y = surv, color = "Kaplan-Meier")) 
       if(intervals){
-        S <- S + ggplot2::geom_step(data = km.data, na.rm = T, ggplot2::aes(x = time, y = lower), alpha = 0.5, color = "#b22222", linetype = "dashed") + 
-          ggplot2::geom_step(data = km.data, na.rm = T, ggplot2::aes(x = time, y = upper), alpha = 0.5, color = "#b22222", linetype = "dashed") 
+        S <- S + ggplot2::geom_step(data = km.data, na.rm = TRUE, ggplot2::aes(x = time, y = lower), alpha = 0.5, color = "#b22222", linetype = "dashed") + 
+          ggplot2::geom_step(data = km.data, na.rm = TRUE, ggplot2::aes(x = time, y = upper), alpha = 0.5, color = "#b22222", linetype = "dashed") 
       }
     }
     

@@ -57,7 +57,7 @@
 #'
 #' @export CuPloth
 CuPloth <-
-  function(M, type.h = "segment", intervals = T,
+  function(M, type.h = "segment", intervals = TRUE,
            confidence = 0.95, qn = 0.5, summary = FALSE, position_label = "right") {
     SUM <- CuLambdaSumm(M, confidence)
     v <- tibble::deframe(SUM)
@@ -84,10 +84,10 @@ CuPloth <-
       ggplot2::geom_vline(xintercept = round(tao[quantile(z,qn)+1],2), linetype = "dotted") + 
       ggplot2::annotate("text",x = position, y = max(v$SUM.h$upper),
                label = paste0(expression(tau[z])," ==", round(tao[quantile(z,qn)+1],2)),
-               hjust = pos_just, vjust = 1, parse = T) +
+               hjust = pos_just, vjust = 1, parse = TRUE) +
       ggplot2::annotate("text",x = position, y = max(v$SUM.h$upper),
                label = paste0(expression(pi)," == ", round(dplyr::pull(v$SUM.pi, mean),2)),
-               hjust = pos_just, vjust = 2.5,parse = T) +
+               hjust = pos_just, vjust = 2.5,parse = TRUE) +
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
       if(intervals){
@@ -106,10 +106,10 @@ CuPloth <-
       ggplot2::geom_vline(xintercept = round(tao[quantile(z,qn)+1], 2), linetype = "dotted") + 
       ggplot2::annotate("text",x = position, y = max(v$SUM.h$upper),
                label = paste0(expression(tau[z])," ==", round(tao[quantile(z,qn)+1],2)),
-               hjust = pos_just, vjust = 1,parse = T) +
+               hjust = pos_just, vjust = 1,parse = TRUE) +
       ggplot2::annotate("text",x = position, y = max(v$SUM.h$upper),
                label = paste0(expression(pi)," == ", round(dplyr::pull(v$SUM.pi, mean),2)),
-               hjust = pos_just, vjust = 2.5,parse = T) +
+               hjust = pos_just, vjust = 2.5,parse = TRUE) +
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
       if(intervals){
@@ -128,10 +128,10 @@ CuPloth <-
       ggplot2::geom_hline(yintercept = round(dplyr::pull(v$SUM.pi, mean),4), linetype = "dotted") +
       ggplot2::annotate("text",x = position, y = 1,
                label = paste0(expression(tau[z])," ==", round(tao[quantile(z,qn)+1],2)),
-               hjust = pos_just, vjust = 1,parse = T) +
+               hjust = pos_just, vjust = 1,parse = TRUE) +
       ggplot2::annotate("text",x = 0, y = round(dplyr::pull(v$SUM.pi, mean),4),
                label = paste0(expression(pi)," == ", round(dplyr::pull(v$SUM.pi, mean),4)),
-               hjust = 0, vjust = -2.5,parse = T) +
+               hjust = 0, vjust = -2.5,parse = TRUE) +
       ggthemes::theme_tufte() +
       ggplot2::theme(axis.line = ggplot2::element_line(colour = "black"))
     if(intervals){
