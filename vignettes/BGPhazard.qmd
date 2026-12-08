@@ -597,7 +597,8 @@ Because of the way we built the model, we can compare against theoretical result
 
 # References
 
-- Freireich. E.J., et al., Estimation of Exponential Survival Probabilities with Concomitant Information, *Biometrics*, **21**, pages: 826-838, 1965.
+- Feigl, P. and Zelen, M., Estimation of Exponential Survival Probabilities with Concomitant Information, *Biometrics*, **21**, pages: 826-838, 1965.
+- Freireich, E.J., et al., The effect of 6-mercaptopurine on the duration of steroid-induced remissions in acute leukemia: a model for evaluation of other potentially useful therapy, *Blood*, **21**(6), pages: 699-716, 1963.
 - Gehan, E.A., A generalized Wilcoxon test for comparing arbitrarily single-censored samples, *Biometrika*, **52**, pages: 687-696, 1965.
 - Hjort, N.L., Nonparametric Bayes estimators based on beta processes in models for life history data, *Annals of Statistics*, **18**, pp.: 1259-1294, 1990.
 - Kaplan, E.L. and Meier, P. Nonparametric estimation from incomplete observations, *Journal of the American Statistical Association* **53**. 282, pp.: 457-481, 1958.

@@ -26,4 +26,16 @@ may be removed for reasons other than infection, in which case the
 observation is censored. Each patient has exactly 2 observations. Only sex
 was kept as an explanatory variable.
 }
+\details{
+The raw file and the script that builds this data set are in `data-raw/` of
+the source repository (not part of the installed package).
+}
+\examples{
+data(KIDNEY)
+head(KIDNEY)
+}
+\references{
+McGilchrist, C. A. and Aisbett, C. W. (1991). Regression with
+  frailty in survival analysis. \emph{Biometrics}, \strong{47}, 461-466.
+}
 \keyword{datasets}
