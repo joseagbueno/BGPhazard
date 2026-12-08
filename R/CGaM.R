@@ -1,15 +1,10 @@
 CGaM <-
   function(times, tao, K, covar, theta) {
-    m <- rep(0, K)
-    for(i in 1:length(times)) {
-      for(k in 1:K) {
-        if (tao[k + 1] < times[i]) {
-          m[k] <- m[k] + (tao[k + 1] - tao[k]) * exp(theta %*% covar[i, ])
-        }
-        if (tao[k] < times[i] && times[i] <= tao[k + 1]) {
-          m[k] <- m[k] + (times[i] - tao[k]) * exp(theta %*% covar[i, ])
-        }
-      }
-    }
-    return(m)
+    n <- length(times)
+    eta <- as.vector(exp(covar[seq_len(n), , drop = FALSE] %*% theta))
+    t.mat <- matrix(times, nrow = n, ncol = K)
+    lo <- matrix(tao[seq_len(K)], nrow = n, ncol = K, byrow = TRUE)
+    hi <- matrix(tao[seq_len(K) + 1], nrow = n, ncol = K, byrow = TRUE)
+    # interval k is fully elapsed (hi < t) or partly elapsed (lo < t <= hi)
+    colSums(eta * ((hi < t.mat) * (hi - lo) + (lo < t.mat & t.mat <= hi) * (t.mat - lo)))
   }
