@@ -134,6 +134,7 @@ The old `BGPHhazard.Rmd` had static code fences with pre-made PNGs, so a rebuild
 - The five hand-written data Rd files (`BMTKleinbook`, `crm3`, `gehan`, `leukemiaFZ`, `psych`) moved into `R/data.R` as roxygen blocks, next to `KIDNEY`; `man/` is now fully roxygen-generated. The old file `BMTKLeinbook.Rd` had a typo in its file name.
 - Commented-out examples replaced by short runnable ones (`\donttest{}` for the model fits); sources and references added or corrected (`KIDNEY`: McGilchrist & Aisbett 1991; `crm3`: Yakovlev & Tsodikov 1996 spelling, Nieto-Barajas & Yin 2008 full reference; `\{` escapes removed).
 - Vignette reference list: the entry "Freireich ... Estimation of Exponential Survival Probabilities ..., Biometrics 21, 1965" is Feigl & Zelen (1965); corrected, and Freireich et al. (1963, *Blood*) added (it is the paper cited in the text).
+- Vignette, Cox-gamma section: the cumulative hazard now reads `W_{i,k}(t,theta)` (it said `lambda`; the weight contains `exp(Z_i' theta)`, as in the code), and the definition of `W` is written in terms of `t` instead of `t_i`, so that `m_k(theta) = sum_i W_{i,k}(t_i, theta)` is a proper evaluation at `t_i`. No code change.
 - Data sets themselves unchanged (kept in the package on purpose: tiny, no extra dependencies). Not compared with public versions.
 
 ---

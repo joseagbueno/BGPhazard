@@ -236,7 +236,7 @@ $$
 where $\lambda_0(t)$ is the baseline hazard rate and $\theta$ is regression's coefficient vector. The cumulative hazard function for individual $i$ becomes
 
 $$
-H_i(t)=\sum_{k=1}^{\infty}\lambda_k W_{i,k}(t,\lambda),
+H_i(t)=\sum_{k=1}^{\infty}\lambda_k W_{i,k}(t,\theta),
 $$
 
 where,
@@ -244,8 +244,8 @@ where,
 $$
 W_{i,k}(t,\theta) = \left \{
   \begin{array}{l l}
-    (\tau_k - \tau_{k-1})\exp\{Z_i'\theta \} & t_i > \tau_k  \\
-    (t_i - \tau_{k-1})\exp\{Z_i'\theta \} & t_i \in (\tau_{k-1},\tau_k]  \\
+    (\tau_k - \tau_{k-1})\exp\{Z_i'\theta \} & t > \tau_k  \\
+    (t - \tau_{k-1})\exp\{Z_i'\theta \} & t \in (\tau_{k-1},\tau_k]  \\
     0 & \text{otherwise}
   \end{array} \right.
 $$
