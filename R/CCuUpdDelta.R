@@ -8,8 +8,8 @@ CCuUpdDelta <-
       pr <- dnorm(delta.str[s], mean = 0, sd = sqrt(var.delta.ini), log = TRUE) -
         dnorm(delta.upd[s], mean = 0, sd = sqrt(var.delta.ini), log = TRUE) +
         sum((delta.str[s] - delta.upd[s]) * (y[, s]) * (z - 1) - 
-              (exp(unname(purrr::map_dbl(tibble::as_tibble(t(y),.name_repair = "minimal"),~sum(.x*delta.str))))) +
-              (exp(unname(purrr::map_dbl(tibble::as_tibble(t(y),.name_repair = "minimal"),~sum(.x*delta.upd)))))
+              exp(as.vector(y %*% delta.str)) +
+              exp(as.vector(y %*% delta.upd))
         )
       if(log(runif(1)) <= pr) {
         delta.upd <- delta.str

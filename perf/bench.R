@@ -1,6 +1,6 @@
 # Timing harness for the samplers. Run from the package root:
 #   Rscript perf/bench.R [label]
-# Appends a row per sampler to perf/results.csv.
+# Best of 3 runs per sampler. Appends a row per sampler to perf/results.csv.
 suppressMessages(devtools::load_all(quiet = TRUE))
 label <- commandArgs(TRUE)[1]; if (is.na(label)) label <- "run"
 q <- function(e) { utils::capture.output(r <- suppressWarnings(suppressMessages(e))); r }
@@ -19,8 +19,7 @@ jobs <- list(
   BSBHaz  = function() BSBHaz(q(BSBInit(t1 = t1, t2 = t2, seed = 0)), iter = 100, omega_d = 2, gamma_d = 10, seed = 10)
 )
 res <- do.call(rbind, lapply(names(jobs), function(nm) {
-  set.seed(1)
-  el <- system.time(q(jobs[[nm]]()))[["elapsed"]]
+  el <- min(vapply(1:3, function(i) { set.seed(1); system.time(q(jobs[[nm]]()))[["elapsed"]] }, 0))  # best of 3
   data.frame(label = label, sampler = nm, seconds = round(el, 2))
 }))
 print(res)
