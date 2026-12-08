@@ -114,6 +114,9 @@ CCuMRes <-
     covar %<>% purrr::modify2(.y = k.const, .f = ~.x/.y)
     
     
+    # Scaling constants of the covariates actually used in each part of the model
+    k.const.x <- k.const[match(colnames(dplyr::select(covar, !!covs.x)), colnames(covar))]
+    k.const.y <- k.const[match(colnames(dplyr::select(covar, !!covs.y)), colnames(covar))]
     median.obs.x <- dplyr::select(median.obs, !!covs.x)
     median.obs.y <- dplyr::select(median.obs, !!covs.y)
     covs.x <- as.matrix(dplyr::select(covar, !!covs.x))
@@ -143,7 +146,7 @@ CCuMRes <-
       K <- length(utao) - 1
     }
     if (type.t == 1 || type.t == 3) {
-      if (class(try(K != 0, TRUE)) == "try-error") {
+      if (inherits(try(K != 0, TRUE), "try-error")) {
         K.aux <- 5
         warning ("'K' value not specified. 'K' fixed at ", K.aux, ".")
       } else {K.aux <- K}
@@ -189,7 +192,7 @@ CCuMRes <-
       stop ("Invalid argument: 'burn.in' must be a postitive integer smaller than 
             iterations = ", iterations * 0.9, ".")
     }
-    if (class(thinning)!= "numeric") {
+    if (!is.numeric(thinning)) {
       stop ("Invalid argument: 'thinning' must be a logical value.")
     }
     if (thinning <= 0 || abs(thinning - round(thinning)) > tol 
@@ -265,10 +268,10 @@ CCuMRes <-
     C <- C[seq(burn.in + 1, iterations, thinning), ]
     Z <- Z[seq(burn.in + 1, iterations, thinning), ]
     Theta <- Theta[seq(burn.in + 1, iterations, thinning), , drop = FALSE]
-    Theta <- sweep(Theta, MARGIN=2,k.const, `/`)
+    Theta <- sweep(Theta, MARGIN=2,k.const.x, `/`)
     
     Delta <- Delta[seq(burn.in + 1, iterations, thinning), , drop = FALSE]
-    Delta <- sweep(Delta, MARGIN=2,k.const, `/`)
+    Delta <- sweep(Delta, MARGIN=2,k.const.y, `/`)
     if (type.c == 4) Epsilon <- Epsilon[seq(burn.in + 1, iterations, thinning)]
     
     rows <- nrow(Lambda)

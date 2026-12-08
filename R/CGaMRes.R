@@ -139,7 +139,7 @@ CGaMRes <-
     }
     
     if (type.t == 1 || type.t == 3) {
-      if (class(try(K != 0, TRUE)) == "try-error") {
+      if (inherits(try(K != 0, TRUE), "try-error")) {
         K.aux <- 5
         warning ("'K' value not specified. 'K' fixed at ", K.aux, ".")
       } else {K.aux <- K}
@@ -170,8 +170,11 @@ CGaMRes <-
       }
     }
     if (type.c == 1 && sum(abs(c.r)) != 0 ) {
+      # Only warn when the user supplied c.r; the default is silently reset.
+      if (!missing(c.r)) {
+        warning (c("'c.r' redefined as rep(0,", K - 1, ") because type.c = 1."))
+      }
       c.r <- rep(0, K - 1)
-      warning (c("'c.r' redefined as rep(0,", K - 1, ") because type.c = 1."))
     }
     if ((type.c == 3 || type.c == 4) && epsilon < 0) {
       stop ("Invalid argument: 'epsilon' must be nonnegative.")
@@ -185,7 +188,7 @@ CGaMRes <-
       stop ("Invalid argument: 'burn.in' must be a postitive integer smaller than 
             iterations = ", iterations * 0.9, ".")
     }
-    if (class(thinning) != "numeric") {
+    if (!is.numeric(thinning)) {
       stop ("Invalid argument: 'thinning' must be a numeric value.")
     }
     if (thinning <= 0 || abs(thinning - round(thinning)) > tol 

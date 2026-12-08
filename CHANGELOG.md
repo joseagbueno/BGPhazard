@@ -59,6 +59,12 @@ All of these failed loudly (error or warning). None silently produced wrong esti
 ### 2.5 `CGaPlotDiag(variable = "Lambda")` errors (7fccdb3)
 - "3 arguments passed to '::' which requires 2": `%>% tibble::as_tibble %>%` without parentheses is rejected since magrittr 2.0. Now `tibble::as_tibble(.name_repair = ...)` (`R/CGaPlotDiag.R:64`).
 
+### 2.6 Warnings, `CCuMRes` subset scaling, CRAN NOTE (after 47d99ac)
+- **`CCuMRes` with `covs.x`/`covs.y` a strict subset of the covariates** divided `Theta`/`Delta` by the scaling constants of *all* covariates ("STATS is longer than the extent of dim(x)[MARGIN]" warning, and the wrong constants for the selected columns). Each part now uses its own constants (`k.const.x`, `k.const.y`). With all covariates selected nothing changes (golden test). Test: "CCuMRes runs with a single covariate".
+- **`GaMRes`/`CGaMRes` with `type.c = 1`** warned "`c.r` redefined" even when the user never passed `c.r` (its default is not zero). Now they warn only if `c.r` was supplied.
+- **`R CMD check --as-cran` NOTE** "if() conditions comparing class() to string" fixed with `inherits()` / `is.numeric()` (so an integer `thinning` is now accepted too).
+- CI: the Quarto vignettes need the package installed (`R CMD INSTALL .` step in the workflow).
+
 ---
 
 ## 3. API changes

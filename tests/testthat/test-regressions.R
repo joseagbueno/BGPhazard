@@ -63,3 +63,24 @@ test_that("BSBPlotSumm does not use the deprecated size aesthetic", {
   on.exit(dev.off())
   expect_no_warning(quiet(print(BSBPlotSumm(S, "s1"))))
 })
+
+test_that("CCuMRes runs with a single covariate", {
+  data(BMTKleinbook, package = "BGPhazard")
+  set.seed(1)
+  expect_no_warning(
+    M <- quiet(CCuMRes(BMTKleinbook, covs.x = "karnofsky", covs.y = "karnofsky",
+                       type.t = 3, K = 5, iterations = 60, burn.in = 10,
+                       thinning = 1))
+  )
+  expect_s3_class(M, "tbl_df")
+  expect_equal(extract(M, "p"), 1)
+})
+
+test_that("GaMRes does not warn about c.r when the user did not supply it", {
+  data(gehan, package = "BGPhazard")
+  expect_no_warning(quiet(GaMRes(gehan$time, gehan$cens, type.t = 3, K = 5,
+                                 type.c = 1, iterations = 60)))
+  expect_warning(quiet(GaMRes(gehan$time, gehan$cens, type.t = 3, K = 5,
+                              type.c = 1, c.r = rep(1, 4), iterations = 60)),
+                 "redefined")
+})
