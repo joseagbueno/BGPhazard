@@ -204,7 +204,7 @@ CCuMRes <-
     tao <- Tao(times, delta, type.t, K, utao)
     
     t.unc <- sort(times[delta == 1])
-    n <- readr::parse_integer(as.character(table(cut(t.unc,tao))))
+    n <- as.integer(table(cut(t.unc,tao)))
     acceptance.c <- 0
     if (type.c %in% c(3,4)) {
       c.r <- rep(5, (K - 1))

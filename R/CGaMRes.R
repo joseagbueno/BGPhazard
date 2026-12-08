@@ -198,7 +198,7 @@ CGaMRes <-
     }
     tao <- Tao(times, delta, type.t, K, utao)
     t.unc <- sort(times[delta==1])
-    n <- readr::parse_integer(as.character(table(cut(t.unc,tao))))
+    n <- as.integer(table(cut(t.unc,tao)))
     if (type.c == 3) {
       c.r <- rep(5, (K - 1))
     }

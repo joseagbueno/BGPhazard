@@ -3,7 +3,7 @@ BeNM <-
     K <- max(times)
     tao <- seq(0, K)
     t.unc <- sort(times[delta == 1])
-    n <- cut(t.unc,tao) %>% table %>% as.character %>% readr::parse_integer()
+    n <- as.integer(table(cut(t.unc, tao)))
     m <- tao[-1] %>% purrr::map_int(~length(times[times > .x]))
     out <- list(n = n, m = m, tao = tao, K = K, t.unc = t.unc)
     out
