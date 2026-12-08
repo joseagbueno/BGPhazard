@@ -1,0 +1,13 @@
+"label","sampler","seconds"
+"baseline","GaMRes",3.26
+"baseline","BeMRes",4.91
+"baseline","CuMRes",13.36
+"baseline","CGaMRes",4.14
+"baseline","CCuMRes",6.71
+"baseline","BSBHaz",3.14
+"after_CuUpdZ","GaMRes",1.72
+"after_CuUpdZ","BeMRes",3.25
+"after_CuUpdZ","CuMRes",2.11
+"after_CuUpdZ","CGaMRes",2.91
+"after_CuUpdZ","CCuMRes",8
+"after_CuUpdZ","BSBHaz",4.41

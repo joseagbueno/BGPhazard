@@ -13,7 +13,6 @@ BugReports: https://github.com/joseagbueno/BGPhazard/issues
 Depends: 
     R (>= 3.5.0)
 Imports: 
-    Brobdingnag,
     dplyr,
     ggplot2 (>= 3.4.0),
     ggthemes,
