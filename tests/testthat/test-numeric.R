@@ -33,3 +33,43 @@ test_that("CuMRes recovers a simulated cure fraction", {
   plateau <- mean(S[[length(S)]])
   expect_equal(plateau, 0.4, tolerance = 0.1)
 })
+
+test_that("CCuMRes recovers a simulated cure fraction", {
+  set.seed(3)
+  n <- 400
+  tt <- ifelse(runif(n) < 0.4, 20, rexp(n, 1))
+  dat <- data.frame(times = pmin(tt, 10), delta = as.numeric(tt < 10),
+                    x = rnorm(n))
+  set.seed(4)
+  M <- quiet(CCuMRes(dat, covs.x = "x", covs.y = "x", type.t = 3, K = 10,
+                     iterations = 600, burn.in = 100, thinning = 1))
+  S <- extract(M, "S")[[1]]
+  expect_equal(mean(S[[ncol(S)]]), 0.4, tolerance = 0.15)
+})
+
+test_that("BSBHaz draws satisfy the model's basic constraints", {
+  t1 <- survival::Surv(c(1, 2, 3, 4, 5, 6))
+  t2 <- survival::Surv(c(2, 1, 4, 3, 6, 5))
+  init <- quiet(BSBInit(t1 = t1, t2 = t2, seed = 0))
+  S <- quiet(BSBHaz(init, iter = 20, omega_d = 2, gamma_d = 10, seed = 10))
+  expect_true(all(S$omega1 > 0 & S$omega2 > 0 & S$lambda1 > 0 & S$lambda2 > 0))
+  expect_true(all(S$gamma > 0))
+  for (s in list(S$s1, S$s2)) {
+    expect_true(all(s[1, ] == 1))
+    expect_true(all(s >= 0 & s <= 1))
+    expect_true(all(apply(s, 2, function(x) all(diff(x) <= 1e-12))))
+  }
+})
+
+test_that("*PlotDiag functions return a gtable", {
+  data(gehan, package = "BGPhazard")
+  t6 <- gehan$time[gehan$treat == "6-MP"]
+  d6 <- gehan$cens[gehan$treat == "6-MP"]
+  pdf(NULL)
+  on.exit(dev.off())
+  set.seed(1)
+  Mg <- quiet(GaMRes(t6, d6, type.t = 3, K = 5, iterations = 100))
+  Mb <- quiet(BeMRes(t6, d6, iterations = 100))
+  expect_s3_class(quiet(GaPlotDiag(Mg, variable = "Lambda", pos = 1)), "gtable")
+  expect_s3_class(quiet(BePlotDiag(Mb, variable = "PI", pos = 1)), "gtable")
+})

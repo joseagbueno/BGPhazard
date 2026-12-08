@@ -4,6 +4,31 @@ Fork: `joseagbueno/BGPhazard`, branch `dev_jg`. Upstream: `EAMI91/BGPhazard` `ma
 
 Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3.1.
 
+## Summary (for a conversation with the upstream maintainer)
+
+**What this fork is:** `BGPhazard` 2.1.1 (CRAN) brought up to date with current R and tidyverse, bugs fixed, documentation and tests added. Model mathematics and numerical results are unchanged (checked with fixed-seed "golden" tests). Everything is on `master` and `dev_jg` of the fork; `R CMD check` is clean and GitHub Actions is green (Ubuntu and Windows).
+
+**Bugs found and fixed (details in section 2):** the Cox-gamma model `CGaMRes` could not finish at all on CRAN; `Tao()` with `type.t = 1` failed whenever the longest time was an event; `CGaMRes`/`CCuMRes` crashed with one covariate; `CCuMRes` scaled the wrong covariates when `covs.x`/`covs.y` were a subset; `new_obs` predictions and one diagnostic plot were broken; plus warnings and a CRAN NOTE.
+
+**Changes that could affect existing user code** (the only ones):
+1. `CGaMRes`: the `length` argument is removed (it did nothing) and the default `type.t` is now 3 (the old default 2 always failed).
+2. `ggplot2 (>= 3.4.0)` is required.
+3. `readr` is no longer an import (it was used in four places for `as.integer(table(...))`).
+4. `type.c = 1` no longer warns about `c.r` unless the user supplied it.
+5. `thinning` may now be an integer (before: only `class() == "numeric"` passed).
+
+**Things to decide together (none is done unilaterally):**
+- **Authorship/maintainer:** `Author` and `Maintainer` in `DESCRIPTION` are left exactly as upstream (Emilio is still the maintainer). Changing that is a conversation, not a commit.
+- **Version/URLs:** this fork uses `Version: 2.2.0` and points `URL`/`BugReports` to `joseagbueno/BGPhazard`. If the changes go upstream, those two should be reverted or agreed.
+- **Upstream route:** nothing has been sent upstream (no PRs). The history is a clean series of commits (section 1) that can be cherry-picked or sent as a PR; the CI workflow and tests can come along or stay out.
+- **Quarto vignettes:** vignettes are now Quarto (live code, no static PNGs, no LaTeX). This needs Quarto at build time. Alternative: keep Rmd/knitr.
+- **Data sets:** kept in the package on purpose (tiny, no extra dependencies); documentation moved to roxygen with sources; two `.rda` files lost hidden `readr` metadata. Not compared with public versions.
+- **Performance** (profiling the Gibbs samplers) is deliberately left for a later batch.
+
+**Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `tests/` (golden, numeric, regression), `CHANGELOG.md` (this file; not shipped), rewritten `README.md`.
+
+---
+
 ## Contents
 1. [Status and commits](#1-status-and-commits)
 2. [Bug fixes](#2-bug-fixes)
@@ -18,16 +43,23 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 
 ## 1. Status and commits
 
-| Commit | On fork | Content |
-|---|---|---|
-| 4b10026 | yes | Deprecations (`guide = F`, `progress_estimated`, `as_tibble`), `CGaMRes` fixes, vignette examples repaired, first tests |
-| 7fccdb3 | yes | `Tao()` `type.t = 1`, `CGaPlotDiag("Lambda")`, single-covariate crash, doc examples, remaining deprecations, regression tests |
-| 6b06a69 | yes | `CGaPloth(new_obs)` fixed, `cross2`/`lift` replaced, numeric tests |
-| dff54fb | yes | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog (section 5) |
-| 6fbc29f | next push | Roxygen: `@return` on 12 functions, `CCuPloth` block fixed, titles, package help page, runnable `\donttest` examples (section 5) |
-| 071ea27 | yes | `man/`, `NAMESPACE` regenerated with roxygen2 8.1.2 (section 5) |
+| Commit | Content |
+|---|---|
+| 4b10026 | Deprecations (`guide = F`, `progress_estimated`, `as_tibble`), `CGaMRes` fixes, vignette examples repaired, first tests |
+| 7fccdb3 | `Tao()` `type.t = 1`, `CGaPlotDiag("Lambda")`, single-covariate crash, doc examples, remaining deprecations, regression tests |
+| 6b06a69 | `CGaPloth(new_obs)` fixed, `cross2`/`lift` replaced, numeric tests |
+| dff54fb | Vignettes converted to Quarto, stale PNG/tex files removed, `DESCRIPTION` Suggests/VignetteBuilder, this changelog |
+| 6fbc29f | Roxygen: `@return` on 12 functions, `CCuPloth` block fixed, titles, package help page, runnable `\donttest` examples |
+| 071ea27 | `man/`, `NAMESPACE` regenerated with roxygen2 8.1.2 |
+| 19e8064 | Tidy-up: `MD5` untracked, CRAN-only `DESCRIPTION` fields removed, `.gitignore`, README rewritten |
+| 8fdc365 | `NEWS.md`, `inst/CITATION`, version 2.2.0, fork URLs, `readr` dropped; merged into `master` |
+| 47d99ac | Golden and numeric tests, `T`/`F` -> `TRUE`/`FALSE`, `mutate_all`/`summarise_all` -> `across()`, GitHub Actions workflow |
+| e39d4cb | `CCuMRes` covariate-subset scaling bug, quiet `c.r` warning, `class()` NOTE, CI install step |
+| 573f559 | Data set docs moved to roxygen with sources and runnable examples, vignette reference fix; merged into `master` |
+| 19ac80d | Vignette: `W_{i,k}(t, theta)` notation |
+| (next) | `map_dfr`/`map_dfc` replaced, quiet "New names" messages, more tests, data cleanup, `inst/CITATION` DOI |
 
-**Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, data sets, `NAMESPACE`.
+**Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, the data values.
 
 ---
 
@@ -49,7 +81,7 @@ All of these failed loudly (error or warning). None silently produced wrong esti
 - **What:** "'dim' cannot be of length 0" in `sweep()`.
 - **Why:** `Theta[rows, ]` drops a one-column matrix to a vector after burn-in/thinning.
 - **Fix:** `drop = FALSE` on `Theta` in `R/CGaMRes.R`, and on `Theta` and `Delta` in `R/CCuMRes.R`.
-- **Note:** `CCuMRes` single-covariate case is fixed by analogy and **not yet tested**.
+- **Note:** the `CCuMRes` single-covariate case is now tested (see 2.6, which also fixed a related scaling bug).
 
 ### 2.4 `CGaPloth(new_obs = ...)` / `CGaLambdaSumm` (4b10026, 6b06a69)
 - `data[, c(-1,-2)]` referred to the base `data()` function; now `v$data` (4b10026).
@@ -64,16 +96,19 @@ All of these failed loudly (error or warning). None silently produced wrong esti
 - **`GaMRes`/`CGaMRes` with `type.c = 1`** warned "`c.r` redefined" even when the user never passed `c.r` (its default is not zero). Now they warn only if `c.r` was supplied.
 - **`R CMD check --as-cran` NOTE** "if() conditions comparing class() to string" fixed with `inherits()` / `is.numeric()` (so an integer `thinning` is now accepted too).
 - CI: the Quarto vignettes need the package installed (`R CMD INSTALL .` step in the workflow).
+- **"New names" messages** from `CCuLambdaSumm`/`CGaLambdaSumm` with new observations (`bind_cols` of tibbles that all have columns `V1`, `V2`) silenced with `.name_repair = "unique_quiet"`; column order and names unchanged (checked identical). `CuMRes`, `CuLambdaSumm`, `CuPloth` with large `K` (60) give no warnings or messages any more (they had before the earlier `as_tibble` fixes).
+- **Left alone, harmless:** `GaPlotDiag`/`BePlotDiag` print "Removed 13 rows containing missing values (geom_segment)" for `U`/`PI` when the chain is constant: the autocorrelation of a constant series is undefined (NaN), and ggplot drops those bars.
 
 ---
 
 ## 3. API changes
 
-The only two changes that can affect existing user code:
+The only changes that can affect existing user code:
 - **`CGaMRes`: the `length` argument is removed** (it had no effect), and the default `type.t` changes from 2 to 3. Passing `length =` now errors.
-- **`DESCRIPTION`:** `ggplot2 (>= 3.4.0)` required (for `linewidth`).
+- **`DESCRIPTION`:** `ggplot2 (>= 3.4.0)` required (for `linewidth`); `readr` removed from Imports.
+- **`GaMRes`/`CGaMRes` with `type.c = 1`** no longer warn unless `c.r` is supplied; `thinning` may be an integer.
 
-Also, in `DESCRIPTION`: `quarto` added to Suggests, `VignetteBuilder: knitr, quarto`.
+Also, in `DESCRIPTION`: `quarto` added to Suggests, `VignetteBuilder: knitr, quarto`; version 2.2.0; `URL`/`BugReports` point to the fork.
 
 ---
 
@@ -90,11 +125,13 @@ Behaviour unchanged unless noted. These become errors when the upstream packages
 | `geom_segment(size =)` | `linewidth =` | `BSBPlotSumm` (`R/plot_summaries.R`) | ggplot2 3.4.0 |
 | `.data$col` in `select()`/`rename()` | `"col"` | `R/plot_summaries.R` | tidyselect 1.2.0 |
 | `purrr::cross2()` / `purrr::lift()` | internal `cross_pairs()` (`R/miscellaneous.R`, same ordering) | `CGaLambdaSumm`, `CCuLambdaSumm` | purrr 1.0.0. `CCuLambdaSumm` summaries numerically identical (fixed seeds) |
-
 | `mutate_all()` / `summarise_all()` | `mutate()` / `summarise()` with `across(everything(), ...)` | `CCuLambdaSumm`, `CCuMRes`, `CGaLambdaSumm`, `CGaMRes`, `CGaPloth` | dplyr 1.1.0 superseded |
 | `T` / `F` | `TRUE` / `FALSE` in function defaults and calls | 17 files in `R/`, Rd usage regenerated | `T`/`F` can be reassigned |
 
-Golden tests (section 6) pass unchanged after these edits, so results are identical. Still open (see backlog): `purrr::map_dfr/map_dfc` (superseded, still work).
+| `purrr::map_dfr()` / `purrr::map_dfc()` | `apply()`-based expression in `BeMRes`; internal `cbind_cols()` (`R/miscellaneous.R`, same `...1, ...2` column names) | `BeMRes`, `CuMRes`, `CCuMRes`, `CCuLambdaSumm` | purrr 1.0.0 superseded |
+| `class(x) == "try-error"`, `class(thinning) != "numeric"` | `inherits()`, `is.numeric()` | the four `*MRes` samplers | `R CMD check --as-cran` NOTE |
+
+Golden tests (section 6) pass unchanged after these edits, and `CCuMRes`/`CCuLambdaSumm`/`CuMRes` outputs were compared before and after the `map_dfc` replacement with fixed seeds (`identical()`), so results are identical.
 
 ---
 
@@ -125,8 +162,7 @@ The old `BGPHhazard.Rmd` had static code fences with pre-made PNGs, so a rebuild
 - **Titles**: trailing periods removed (`CCuPlotDiag`, `CGaPloth`, `crm3`), "Funcion" typo fixed.
 - **Package help page**: now `"_PACKAGE"` (the old `@docType package` is deprecated). The page is `BGPhazard-package`; it was `BGPHazard`, a different case than the package name, so `?BGPhazard` did not find it. `BGPHazard.Rd` is deleted.
 - **Examples**: the commented-out examples are live code inside `\donttest{}` with small iteration counts (100), so they run under `R CMD check --run-donttest`. `CGaMRes` example 2 was wrong (wrong data object; `tibble`/`select` not imported) and is rewritten with base R. Examples that used `summary = T` now say `TRUE` (`R CMD check` rejects `T`/`F` in examples). All 26 pages with examples run.
-- **Regeneration**: `man/` and `NAMESPACE` regenerated with roxygen2 8.1.2 (`RoxygenNote: 7.2.3` is replaced by `Config/roxygen2/version: 8.1.2`). Besides the content above this reformats every page (line endings) and writes `NAMESPACE` imports in the new multi-line style. Five data Rd files (`BMTKLeinbook`, `crm3`, `gehan`, `leukemiaFZ`, `psych`) are hand-written and not touched by roxygen; `crm3.Rd` had its title period removed by hand.
-- `DESCRIPTION` version 2.2.0 and `Date/Publication` 2026-12-08 were set in the working tree by the maintainer (not part of the fixes above).
+- **Regeneration**: `man/` and `NAMESPACE` regenerated with roxygen2 8.1.2 (`RoxygenNote: 7.2.3` is replaced by `Config/roxygen2/version: 8.1.2`). Besides the content above this reformats every page (line endings) and writes `NAMESPACE` imports in the new multi-line style. (The five data set Rd files were still hand-written at this point; see "Data set documentation" below.)
 
 ---
 
@@ -135,7 +171,8 @@ The old `BGPHhazard.Rmd` had static code fences with pre-made PNGs, so a rebuild
 - Commented-out examples replaced by short runnable ones (`\donttest{}` for the model fits); sources and references added or corrected (`KIDNEY`: McGilchrist & Aisbett 1991; `crm3`: Yakovlev & Tsodikov 1996 spelling, Nieto-Barajas & Yin 2008 full reference; `\{` escapes removed).
 - Vignette reference list: the entry "Freireich ... Estimation of Exponential Survival Probabilities ..., Biometrics 21, 1965" is Feigl & Zelen (1965); corrected, and Freireich et al. (1963, *Blood*) added (it is the paper cited in the text).
 - Vignette, Cox-gamma section: the cumulative hazard now reads `W_{i,k}(t,theta)` (it said `lambda`; the weight contains `exp(Z_i' theta)`, as in the code), and the definition of `W` is written in terms of `t` instead of `t_i`, so that `m_k(theta) = sum_i W_{i,k}(t_i, theta)` is a proper evaluation at `t_i`. No code change.
-- Data sets themselves unchanged (kept in the package on purpose: tiny, no extra dependencies). Not compared with public versions.
+- Data sets: values unchanged (kept in the package on purpose: tiny, no extra dependencies; not compared with public versions). `BMTKleinbook.rda` and `crm3.rda` lost the hidden `spec_tbl_df`/`spec` attributes left by `readr::read_csv` (now plain tibbles). `data-raw/KIDNEY.R` uses explicit `pkg::` calls instead of `library(tidyverse)` and rebuilds an identical `KIDNEY`.
+- `inst/CITATION` (Nieto-Barajas & Walker 2002; Nieto-Barajas & Yin 2008, with DOI checked against the publisher record) and `NEWS.md` added.
 
 ---
 
@@ -146,12 +183,12 @@ Upstream has `test-BSBInit.R`, `test-miscellaneous.R`, `test-sample_omega.R`, `t
 | File | Content |
 |---|---|
 | `test-models.R` | `GaMRes` with `utao`, `GaMRes` error without `utao`, `BeMRes`, `CGaMRes` defaults, no tibble warning in `LambdaSumm`, `*Ploth` builds without deprecation warnings |
-| `test-regressions.R` | One test per bug fix in section 2 (including `Tao()` unchanged when the longest time is censored) |
+| `test-regressions.R` | One test per bug fix in section 2 (including `Tao()` unchanged when the longest time is censored, `CCuMRes` with a single covariate, no `c.r` warning unless `c.r` is supplied) |
 | `test-coverage-extra.R` | `GaMRes` `type.c = 1` against the conjugate gamma posterior mean; Cox-gamma coefficient recovery on a simulated model; `CuMRes` with `utao`; `CCuMRes`; `cpo`; `BSB*`; `new_obs` for `CGaPloth`/`CCuPloth`; `cross_pairs` |
 | `test-golden.R` + `helper-golden.R` + `golden/golden.rds` | Fixed-seed "golden" fingerprints (mean of every numeric element) for `GaMRes` (2 settings), `BeMRes`, `CuMRes`, `CGaMRes`, `CCuMRes`, `BSBHaz`. Any refactor that changes a number fails. Regenerate deliberately with `tests/testthat/golden/make-golden.R` |
-| `test-numeric.R` | `BeMRes` `type.c = 1` against the conjugate beta posterior mean; `CuMRes` recovers a simulated 40% cure fraction |
+| `test-numeric.R` | `BeMRes` `type.c = 1` against the conjugate beta posterior mean; `CuMRes` and `CCuMRes` recover a simulated 40% cure fraction; `BSBHaz` draws satisfy the model constraints (positive parameters, survival curves start at 1 and decrease); `GaPlotDiag`/`BePlotDiag` return a plot |
 
-Current suite: 76 expectations, 0 failures, 3 warnings (the deliberate "`c.r` redefined" message). `R CMD check --ignore-vignettes`: Status OK, 0 errors/warnings/notes. A smoke run of every exported function: 41/41 calls run (the one error was in the smoke script itself).
+Current suite: 92 expectations, 0 failures, 0 warnings. `R CMD check` (`--no-manual`, with the Quarto vignettes): Status OK locally and on GitHub Actions (Ubuntu and Windows). The PDF manual needs LaTeX, which is not installed locally.
 
 ---
 
@@ -161,6 +198,8 @@ Current suite: 76 expectations, 0 failures, 3 warnings (the deliberate "`c.r` re
 - This file lives in the repo root as `CHANGELOG.md` and is listed in `.Rbuildignore`, so it is not shipped in the package (R would try to parse a `NEWS.md` and expects a different format).
 - `core.autocrlf=false` set locally in this repo only; it fixes phantom "modified" files.
 - Tidy-up: `MD5` (CRAN-generated checksums) untracked and ignored; `NAMESPACE` removed from `.gitignore` (it is tracked); CRAN-only fields (`Repository`, `Date/Publication`, `NeedsCompilation`) removed from `DESCRIPTION`; `README.md` rewritten (install, example, pointers to the vignettes).
+- CI: `.github/workflows/R-CMD-check.yaml` runs `R CMD check --as-cran --no-manual` on Ubuntu and Windows for pushes to `master`/`dev_jg` (installs the package first because Quarto renders vignettes in a separate process). `.github` is in `.Rbuildignore`.
+- `readr` dropped from Imports; `survival` stays (used by `BePloth`/`CGaPloth`).
 - `BGPhazard.Rproj` shows as modified from time to time; that is RStudio, not a code change.
 
 ---
@@ -178,6 +217,7 @@ Numerical correctness of the estimates themselves is only partly tested (see bac
 | `CGaPloth(new_obs)` | Medium | Predictions for new covariate values | None |
 | `CGaPlotDiag("Lambda")` | Medium | One diagnostic plot (broken since magrittr 2.0, 2020) | Other diagnostics work |
 | `CGaLambdaSumm` `data()` | Medium | Cox-gamma summaries | None |
+| `CCuMRes` covariate subset | Medium | `covs.x`/`covs.y` a strict subset of the covariates: wrong scaling constants | Select all covariates |
 | Vignette and doc examples | Low | Users copying examples | Fix arguments by hand |
 | Deprecation warnings | Low now, rising | Everyone (noise); errors once dplyr, ggplot2 or tidyselect remove the old forms | None needed yet |
 

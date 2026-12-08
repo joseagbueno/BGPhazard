@@ -215,7 +215,7 @@ CuMRes <-
     Mu <- Mu[seq(burn.in + 1, iterations, thinning)]
     Pi <- Pi[seq(burn.in + 1, iterations, thinning)]
     Z <- Z[seq(burn.in + 1, iterations, thinning)]
-    Lambda <-  purrr::map_dfc(seq_len(ncol(Lambda)), ~ as.numeric((.x <= Z)*Lambda[,.x]))
+    Lambda <-  cbind_cols(purrr::map(seq_len(ncol(Lambda)), ~ as.numeric((.x <= Z)*Lambda[,.x])))
     if (type.c %in% c(3,4)){ Epsilon <- Epsilon[seq(burn.in + 1, iterations, thinning)]}
     writeLines(c("","Done.", "\n", "Generating survival function estimates"))
     rows <- nrow(Lambda)

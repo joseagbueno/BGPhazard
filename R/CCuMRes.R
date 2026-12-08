@@ -289,7 +289,7 @@ CCuMRes <-
     
     writeLines(c("", "Done.", "Generating predictive hazard rates for the median observation."))
     
-    Lambda.median.obs <- purrr::map_dfc(seq_len(ncol(Lambda)), ~ ((.x <= z_median.obs)*Lambda[,.x]))
+    Lambda.median.obs <- cbind_cols(purrr::map(seq_len(ncol(Lambda)), ~ ((.x <= z_median.obs)*Lambda[,.x])))
     
     X <- as.matrix(unname(Lambda.median.obs))
     
@@ -310,13 +310,13 @@ CCuMRes <-
     
     pb <- progress::progress_bar$new(total = length(ss), format = "[:bar] :percent eta: :eta")
     
-    S <- purrr::map_dfc(ss, function(s = .x){
+    S <- cbind_cols(purrr::map(ss, function(s = .x){
       pb$tick()
       do.call(base::c, purrr::map(seq_len(rows), .f= ~exp(-sum((s > tao[-1]) * tao[-1] * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)) +
                                                           (s > tao[-length(tao)] & s <= tao[-1]) * s * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)) -
                                                           (s > tao[-length(tao)]) * tao[-(length(tao))] * X[.x,] * exp(sum(Theta[.x,] * aux.median.obs.x)))
       )))
-    })
+    }))
     
     S <- purrr::map(.x = 1, ~S)
     eff <- as.numeric(exp(Theta%*%aux.median.obs.x))

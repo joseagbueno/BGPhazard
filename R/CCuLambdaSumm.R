@@ -52,12 +52,12 @@ CCuLambdaSumm<-
                             paste0("new_obs_", seq_len(nrow(new.y)))) 
       
       
-      Lambda <-  purrr::map_dfc(cross_pairs(seq_len(v$K), Z),~ dplyr::pull((.x[[1]] <= .x[[2]])*Lambda[,.x[[1]]],1))
+      Lambda <-  cbind_cols(purrr::map(cross_pairs(seq_len(v$K), Z),~ dplyr::pull((.x[[1]] <= .x[[2]])*Lambda[,.x[[1]]],1)))
       Lambda <-  purrr::map(seq_len(ncol(Lambda)/v$K), ~tibble::as_tibble(Lambda[,seq_len(v$K) + (.x-1)*v$K]))
       
       
-      Pi <- rlang::set_names(tibble::as_tibble(matrix(purrr::map2_dbl(purrr::map_dfc(cross_pairs(seq_len(v$iterations),tibble::as_tibble(t(new.x), .name_repair = ~paste0("V", seq_along(.x)))),
-                                                                                     .f = ~ exp(sum(Theta[.x[[1]],] * .x[[2]])) * (tao[-1] - tao[-length(tao)])),
+      Pi <- rlang::set_names(tibble::as_tibble(matrix(purrr::map2_dbl(cbind_cols(purrr::map(cross_pairs(seq_len(v$iterations),tibble::as_tibble(t(new.x), .name_repair = ~paste0("V", seq_along(.x)))),
+                                                                                     .f = ~ exp(sum(Theta[.x[[1]],] * .x[[2]])) * (tao[-1] - tao[-length(tao)]))),
                                                                       .y =  tibble::as_tibble(t(purrr::reduce(purrr::map(Lambda, ~rlang::set_names(.x,paste0("V",seq_len(v$K)))), dplyr::bind_rows)), .name_repair = ~paste0("V", seq_along(.x))), 
                                                                       .f = ~exp(-sum(.x*.y))),
                                                       nrow = v$iterations, ncol = nrow(new.x)), .name_repair = "minimal"),
@@ -71,7 +71,7 @@ CCuLambdaSumm<-
         return(a)
       })
       
-      S <-  do.call(dplyr::bind_cols, purrr::map(v$s, function(s = .x){
+      S <-  dplyr::bind_cols(.name_repair = "unique_quiet", purrr::map(v$s, function(s = .x){
         pb$tick()
         tibble::as_tibble(matrix(data = purrr::map_dbl(purrr::map(cross_pairs(seq_len(v$iterations),purrr::map2(Lambda, tibble::as_tibble(t(new.x), .name_repair = ~paste0("V", seq_along(.x))),~list(.x,.y))), 
                                                                   .f= ~(s > tao[-1]) * tao[-1] * as.numeric(.x[[2]][[1]][.x[[1]],])+ 

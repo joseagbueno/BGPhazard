@@ -89,3 +89,12 @@ cross_pairs <- function(.x, .y) {
   }
   out
 }
+
+
+# cbind_cols ---------------------------------------------------------------
+
+# Binds a list of equal-length vectors into a tibble with columns named
+# ...1, ...2, ... Replaces the superseded purrr::map_dfc() (same names).
+cbind_cols <- function(l) {
+  tibble::as_tibble(do.call(cbind, l), .name_repair = ~paste0("...", seq_along(.x)))
+}
