@@ -235,9 +235,8 @@ CCuMRes <-
     for(j in seq_len(iterations)) {
       pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
-      W <- CCuW(theta, times, K, covs.x, tao, ind)
-      IDW <- purrr::map2(W, .y = z, ~(seq_len(K) <= .y)*.x)
-      m <- purrr::reduce(IDW, `+`)
+      W <- CCuWmat(theta, times, K, covs.x, tao, ind)
+      m <- colSums(W * outer(z, seq_len(K), ">="))
       
       z <- CCuUpdZ(times,tao, lambda.r, W, delta.r, covs.y, k_i)
       lambda.r <- UpdLambda(alpha, beta, c.r, u.r, n, m)
