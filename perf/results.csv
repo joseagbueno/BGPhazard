@@ -23,3 +23,15 @@
 "perf2_CCu","CGaMRes",5.55
 "perf2_CCu","CCuMRes",2.73
 "perf2_CCu","BSBHaz",5.86
+"perf_r1","GaMRes",3.71
+"perf_r1","BeMRes",3.86
+"perf_r1","CuMRes",2.85
+"perf_r1","CGaMRes",2.47
+"perf_r1","CCuMRes",1.59
+"perf_r1","BSBHaz",3.43
+"perf_r2","GaMRes",3.07
+"perf_r2","BeMRes",5.54
+"perf_r2","CuMRes",2.69
+"perf_r2","CGaMRes",1.83
+"perf_r2","CCuMRes",2.98
+"perf_r2","BSBHaz",5.16

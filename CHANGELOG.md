@@ -23,7 +23,7 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 - **Upstream route:** nothing has been sent upstream (no PRs). The history is a clean series of commits (section 1) that can be cherry-picked or sent as a PR; the CI workflow and tests can come along or stay out.
 - **Quarto vignettes:** vignettes are now Quarto (live code, no static PNGs, no LaTeX). This needs Quarto at build time. Alternative: keep Rmd/knitr.
 - **Data sets:** kept in the package on purpose (tiny, no extra dependencies); documentation moved to roxygen with sources; two `.rda` files lost hidden `readr` metadata. Not compared with public versions.
-- **Performance** (profiling the Gibbs samplers) is deliberately left for a later batch.
+- **Performance:** done on a separate branch `perf_jg` (section 9): 2x to 3.6x faster `CuMRes`/`CGaMRes`/`CCuMRes`, identical draws; waiting for review before it goes into `dev_jg`/`master`.
 
 **Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `tests/` (golden, numeric, regression), `CHANGELOG.md` (this file; not shipped), rewritten `README.md`.
 
@@ -38,6 +38,7 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 6. [Tests](#6-tests)
 7. [Repo hygiene](#7-repo-hygiene)
 8. [Impact assessment](#8-impact-assessment-cran-211-vs-these-fixes)
+9. [Performance](#9-performance-branch-perf_jg)
 
 ---
 
@@ -201,6 +202,34 @@ Current suite: 92 expectations, 0 failures, 0 warnings. `R CMD check` (`--no-man
 - CI: `.github/workflows/R-CMD-check.yaml` runs `R CMD check --as-cran --no-manual` on Ubuntu and Windows for pushes to `master`/`dev_jg` (installs the package first because Quarto renders vignettes in a separate process). `.github` is in `.Rbuildignore`.
 - `readr` dropped from Imports; `survival` stays (used by `BePloth`/`CGaPloth`).
 - `BGPhazard.Rproj` shows as modified from time to time; that is RStudio, not a code change.
+
+---
+
+## 9. Performance (branch `perf_jg`)
+
+Goal: make the Gibbs samplers faster without changing any result. Method: time and profile (`perf/bench.R`, `perf/profile.R`, results in `perf/results.csv`), vectorise only the hot spots, and prove equivalence two ways: the golden tests (section 6) pass unchanged, and each rewritten function was compared with the old one on 300 to 400 random inputs with the same seed (`identical()` draws; `all.equal` at 1e-10 for continuous values).
+
+| Function | Was | Now | Used by |
+|---|---|---|---|
+| `CuUpdZ` | `Brobdingnag` big-number arithmetic (S4 objects, 62% of `CuMRes` time) | log-sum-exp, `cumsum` | `CuMRes` |
+| `CCuW`, `CCuUpdTheta`, `CCuUpdDelta`, `CCuUpdZ` | `purrr::map2`/`reduce` over observations, tibble per iteration | n x K matrices (`CCuWmat`), `colSums`, `%*%` | `CCuMRes` |
+| `CGaM` | double `for` loop over observations and intervals | one matrix expression | `CGaMRes` |
+| `UpdU`, `BeUpdC` | `purrr::map` per interval | one matrix of log-probabilities, `vapply` for the draws | `GaMRes`, `BeMRes` |
+
+`Brobdingnag` is no longer needed and is removed from `Imports`. `CCuW()` (list of vectors) is kept as a thin wrapper; `CCuUpdZ()` now takes the weight matrix.
+
+Measured speedup, interleaved runs of the old and new code, best of 3, same machine (timings vary a lot on a shared laptop, so read these as rough):
+
+| Sampler | before | after | speedup |
+|---|---|---|---|
+| `CCuMRes` | 5.8 s | 1.6 s | 3.6x |
+| `CuMRes` | 6.4 s | 2.7 s | 2.4x |
+| `CGaMRes` | 3.7 s | 1.8 s | 2.0x |
+| `BSBHaz` | 4.8 s | 3.4 s | 1.4x (noise; not changed) |
+| `BeMRes` | 4.2 s | 3.9 s | 1.1x |
+| `GaMRes` | 2.9 s | 3.1 s | 1.0x (profile shows about 1.5x) |
+
+What is left: in `GaMRes`/`BeMRes` most of the time is now `sample()` itself (one draw per interval per iteration) plus `BeUpdU`, which draws from a different number of candidates per interval and was left alone because padding it changes how `sample()` consumes random numbers. Going further would need compiled code (Rcpp), which adds a compiler requirement; not done.
 
 ---
 
