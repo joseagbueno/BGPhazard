@@ -73,3 +73,24 @@ test_that("*PlotDiag functions return a gtable", {
   expect_s3_class(quiet(GaPlotDiag(Mg, variable = "Lambda", pos = 1)), "gtable")
   expect_s3_class(quiet(BePlotDiag(Mb, variable = "PI", pos = 1)), "gtable")
 })
+
+test_that("BSBHaz output has the documented shape and keeps observed times", {
+  t1 <- survival::Surv(c(1, 2, 3, 4, 5, 6), event = c(1, 1, 0, 1, 0, 1))
+  t2 <- survival::Surv(c(2, 1, 4, 3, 6, 5), event = c(1, 0, 1, 1, 1, 0))
+  init <- quiet(BSBInit(t1 = t1, t2 = t2, seed = 0))
+  S <- quiet(BSBHaz(init, iter = 30, burn_in = 10, omega_d = 2, gamma_d = 10, seed = 10))
+  n <- 6
+  K <- attr(init, "intervals")
+  expect_equal(dim(S$omega1), c(n, 20))
+  expect_equal(dim(S$lambda1), c(K, 20))
+  expect_equal(dim(S$s1), c(K + 1, 20))
+  expect_equal(dim(S$gamma), c(1, 20))
+  # exactly observed times are never resampled; censored ones can only move up
+  expect_true(all(S$t1[c(1, 2, 4, 6), ] == c(1, 2, 4, 6)))
+  expect_true(all(S$t1[c(3, 5), ] >= c(3, 5)))
+  expect_true(all(S$t2[c(1, 3, 4, 5), ] == c(2, 4, 3, 6)))
+  expect_true(all(S$t2[c(2, 6), ] >= c(1, 5)))
+  # same seed, same draws
+  S2 <- quiet(BSBHaz(init, iter = 30, burn_in = 10, omega_d = 2, gamma_d = 10, seed = 10))
+  expect_identical(S$lambda1, S2$lambda1)
+})

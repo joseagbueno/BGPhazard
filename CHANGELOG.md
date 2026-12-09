@@ -188,7 +188,7 @@ Upstream has `test-BSBInit.R`, `test-miscellaneous.R`, `test-sample_omega.R`, `t
 | `test-golden.R` + `helper-golden.R` + `golden/golden.rds` | Fixed-seed "golden" fingerprints (mean of every numeric element) for `GaMRes` (2 settings), `BeMRes`, `CuMRes`, `CGaMRes`, `CCuMRes`, `BSBHaz`. Any refactor that changes a number fails. Regenerate deliberately with `tests/testthat/golden/make-golden.R` |
 | `test-numeric.R` | `BeMRes` `type.c = 1` against the conjugate beta posterior mean; `CuMRes` and `CCuMRes` recover a simulated 40% cure fraction; `BSBHaz` draws satisfy the model constraints (positive parameters, survival curves start at 1 and decrease); `GaPlotDiag`/`BePlotDiag` return a plot |
 
-Current suite: 92 expectations, 0 failures, 0 warnings. `R CMD check` (`--no-manual`, with the Quarto vignettes): Status OK locally and on GitHub Actions (Ubuntu and Windows). The PDF manual needs LaTeX, which is not installed locally.
+Current suite: 120 expectations, 0 failures, 0 warnings (includes a smoke file, `test-smoke.R`, that is skipped on CRAN). `R CMD check` (`--no-manual`, with the Quarto vignettes): Status OK locally and on GitHub Actions (Ubuntu and Windows). The PDF manual needs LaTeX, which is not installed locally.
 
 ---
 
