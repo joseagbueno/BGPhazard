@@ -8,16 +8,15 @@ pre-rendered vignettes. No change to the statistical methods.
 
 * Windows 11, R release (local), `R CMD check --as-cran` with the PDF manual
 * GitHub Actions: Ubuntu (R release) and Windows (R release)
-* TODO before submitting: win-builder (R-devel) and rhub
+* R-hub (GitHub Actions, R-devel): Linux, Windows and macOS, Status: OK (0 errors, 0 warnings, 0 notes)
+* TODO before submitting: win-builder (R-devel). It emails the maintainer in DESCRIPTION, so run it from the maintainer's account
 
 ## R CMD check results
 
-0 errors | 0 warnings | 2 notes (local)
+0 errors | 0 warnings | 1 note (local); 0 notes on R-hub
 
-* `Authors@R`: converted from the `Author`/`Maintainer` fields (TODO: re-run to
-  confirm this note is gone).
 * README.md / NEWS.md could not be checked because pandoc is not installed on
-  the local machine (CI has pandoc).
+  the local machine (CI and R-hub have pandoc, with no note).
 
 ## Changes since 2.1.1 (details in NEWS.md)
 

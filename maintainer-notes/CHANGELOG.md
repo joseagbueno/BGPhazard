@@ -1,12 +1,12 @@
 # Changelog: `dev_jg` (fork) vs upstream `master`
 
-Fork: `joseagbueno/BGPhazard`, branch `dev_jg`. Upstream: `EAMI91/BGPhazard` `master` @ 38b5da4 ("Introduction BGPhazard vignette solved"), which is also the CRAN 2.1.1 code. Upstream has no newer commits. Nothing here has been sent upstream (`origin` is push-disabled; no PRs to EAMI91 by choice).
+Fork: `joseagbueno/BGPhazard`, branch `dev_jg`. Upstream: `EAMI91/BGPhazard` `master` @ 38b5da4 ("Introduction BGPhazard vignette solved"), which is also the CRAN 2.1.1 code. Upstream has no newer commits. Nothing here has been sent upstream yet (`origin` is push-disabled from here); the fork is public, so you can pull from it or receive a PR.
 
 Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3.1.
 
 ## Summary (for a conversation with the upstream maintainer)
 
-**What this fork is:** `BGPhazard` 2.1.1 (CRAN) brought up to date with current R and tidyverse, bugs fixed, documentation and tests added. Model mathematics and numerical results are unchanged (checked with fixed-seed "golden" tests). Everything is on `master` and `dev_jg` of the fork; `R CMD check` is clean and GitHub Actions is green (Ubuntu and Windows).
+**What this fork is:** `BGPhazard` 2.1.1 (CRAN) brought up to date with current R and tidyverse, bugs fixed, documentation and tests added. Model mathematics and numerical results are unchanged (checked with fixed-seed "golden" tests). Everything is on `master` and `dev_jg` of the fork; `R CMD check --as-cran` (with the PDF manual) is clean, GitHub Actions is green (Ubuntu and Windows) and an R-hub run on R-devel (Linux, Windows, macOS) was done; see `cran-comments.md`.
 
 **Bugs found and fixed (details in section 2):** the Cox-gamma model `CGaMRes` could not finish at all on CRAN; `Tao()` with `type.t = 1` failed whenever the longest time was an event; `CGaMRes`/`CCuMRes` crashed with one covariate; `CCuMRes` scaled the wrong covariates when `covs.x`/`covs.y` were a subset; `new_obs` predictions and one diagnostic plot were broken; plus warnings and a CRAN NOTE.
 
@@ -24,7 +24,7 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 - **Vignettes:** now Quarto documents with working code (the old ones used static PNGs and `.tex` files that were never rebuilt). They ship pre-rendered as static HTML, so CRAN and users need neither Quarto nor LaTeX; the sources are in `vignettes-src/`. The price: whoever prepares a release needs Quarto and must re-render (`vignettes-src/render.R`) whenever code or text changes. Alternative: convert to Rmd/knitr (no Quarto anywhere, but each check re-runs about 2.5 minutes of code and the cross-references and sub-figures need rework).
 - **Performance** (faster Gibbs samplers, 2 to 3.6x on some models, identical output) is parked on branch `perf_jg`, not part of this change. Offered only if you want it.
 
-**Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `tests/` (golden, numeric, regression), `maintainer-notes/` (this file and the backlog; not shipped), rewritten `README.md`.
+**Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `.github/workflows/rhub.yaml` (manual R-hub check), `cran-comments.md` (draft), `tests/` (golden, numeric, regression), `maintainer-notes/` (this file and the backlog; not shipped), pre-rendered vignettes (`vignettes/*.html`, sources in `vignettes-src/`), rewritten `README.md`. `DESCRIPTION` now has `Authors@R`.
 
 ---
 
@@ -56,7 +56,9 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 | e39d4cb | `CCuMRes` covariate-subset scaling bug, quiet `c.r` warning, `class()` NOTE, CI install step |
 | 573f559 | Data set docs moved to roxygen with sources and runnable examples, vignette reference fix; merged into `master` |
 | 19ac80d | Vignette: `W_{i,k}(t, theta)` notation |
-| (next) | `map_dfr`/`map_dfc` replaced, quiet "New names" messages, more tests, data cleanup, `inst/CITATION` DOI |
+| e8e81a9 | `map_dfr`/`map_dfc` replaced, quiet "New names" messages, more tests, data cleanup, `inst/CITATION` DOI |
+| 93d676c ... 71881fb | Pre-rendered vignettes (R.rsp::asis), `Authors@R`, `cran-comments.md`, vignette text matches figures, `maintainer-notes/` folder |
+| b1fed8e, ac1ca35 | `URL`/`BugReports` point to upstream, rhub workflow |
 
 **Not changed:** model maths and numerical results (`GaMRes` with `type.c = 1` checked against the conjugate posterior; `CCuLambdaSumm` identical before/after with fixed seeds), exported function names, the data values.
 
