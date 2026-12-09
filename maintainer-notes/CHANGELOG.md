@@ -18,14 +18,13 @@ Environment used for all checks: R 4.6.2, dplyr 1.2.1, ggplot2 4.0.5, tibble 3.3
 5. `thinning` may now be an integer (before: only `class() == "numeric"` passed).
 
 **Things to decide together (none is done unilaterally):**
-- **Authorship/maintainer:** `Author` and `Maintainer` in `DESCRIPTION` are left exactly as upstream (Emilio is still the maintainer). Changing that is a conversation, not a commit.
-- **Version/URLs:** this fork uses `Version: 2.2.0` and points `URL`/`BugReports` to `joseagbueno/BGPhazard`. If the changes go upstream, those two should be reverted or agreed.
-- **Upstream route:** nothing has been sent upstream (no PRs). The history is a clean series of commits (section 1) that can be cherry-picked or sent as a PR; the CI workflow and tests can come along or stay out.
-- **Quarto vignettes:** vignettes are now Quarto (live code, no static PNGs, no LaTeX). This needs Quarto at build time. Alternative: keep Rmd/knitr.
-- **Data sets:** kept in the package on purpose (tiny, no extra dependencies); documentation moved to roxygen with sources; two `.rda` files lost hidden `readr` metadata. Not compared with public versions.
-- **Performance** (profiling the Gibbs samplers) is deliberately left for a later batch.
+- **Route:** if you are happy with these changes, they go to you as a pull request, which you can use as the base for the next CRAN submission. The history is a clean series of commits (section 1); the CI workflow and tests can come along or stay out.
+- **Authorship/maintainer:** `DESCRIPTION` now uses `Authors@R` (the CRAN-preferred form) with the same four people in the same order, all `aut`, and you as `aut, cre` with your email. Nothing else about authorship changed. If you do not submit to CRAN again, a formal maintainer change would be needed.
+- **Version/URLs:** the fork uses `Version: 2.2.0` and points `URL`/`BugReports` to `joseagbueno/BGPhazard`. In the pull request these should go back to the upstream URLs, and the version number is yours to choose.
+- **Vignettes:** now Quarto documents with working code (the old ones used static PNGs and `.tex` files that were never rebuilt). They ship pre-rendered as static HTML, so CRAN and users need neither Quarto nor LaTeX; the sources are in `vignettes-src/`. The price: whoever prepares a release needs Quarto and must re-render (`vignettes-src/render.R`) whenever code or text changes. Alternative: convert to Rmd/knitr (no Quarto anywhere, but each check re-runs about 2.5 minutes of code and the cross-references and sub-figures need rework).
+- **Performance** (faster Gibbs samplers, 2 to 3.6x on some models, identical output) is parked on branch `perf_jg`, not part of this change. Offered only if you want it.
 
-**Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `tests/` (golden, numeric, regression), `CHANGELOG.md` (this file; not shipped), rewritten `README.md`.
+**Files added:** `NEWS.md`, `inst/CITATION`, `.github/workflows/R-CMD-check.yaml`, `tests/` (golden, numeric, regression), `maintainer-notes/` (this file and the backlog; not shipped), rewritten `README.md`.
 
 ---
 
