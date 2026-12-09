@@ -29,13 +29,9 @@ Imports:
     tidyr,
     utils
 Suggests: 
-    knitr,
-    quarto,
-    rmarkdown,
+    R.rsp,
     testthat
-VignetteBuilder: 
-    knitr,
-    quarto
+VignetteBuilder: R.rsp
 Encoding: UTF-8
 LazyData: true
 Config/roxygen2/version: 8.1.2

@@ -222,3 +222,10 @@ Numerical correctness of the estimates themselves is only partly tested (see bac
 | Deprecation warnings | Low now, rising | Everyone (noise); errors once dplyr, ggplot2 or tidyselect remove the old forms | None needed yet |
 
 **Verdict:** Not a dead end. The core univariate models (`GaMRes`, `BeMRes`, `CuMRes`) and `BSBHaz` work on CRAN with the default `type.t = 3`. The Cox-gamma model (`CGaMRes` and friends) is unusable on CRAN and needs these fixes. Overall: an unmaintained package with bit-rot, fixable with moderate effort.
+
+## 10. Vignettes shipped pre-rendered (for CRAN)
+
+- **Issue:** Quarto vignettes need Quarto on the CRAN machines and re-run about 2.5 minutes of code in every check.
+- **Change:** the sources moved to `vignettes-src/` (excluded from the build); the rendered HTML is shipped as static vignettes (`vignettes/*.html` + `*.html.asis`, engine `R.rsp::asis`). `DESCRIPTION`: `VignetteBuilder: R.rsp`, `Suggests: R.rsp, testthat` (no more `knitr`/`quarto`/`rmarkdown`). CI no longer installs Quarto or pandoc.
+- **Release checklist:** before each release run `R CMD INSTALL .` and `Rscript vignettes-src/render.R`, then commit the new HTML.
+- **Check:** `R CMD check --as-cran` with the PDF manual (TinyTeX): 2 NOTEs (no `Authors@R`; pandoc missing locally).
