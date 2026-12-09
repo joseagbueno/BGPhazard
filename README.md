@@ -12,7 +12,7 @@ covariates) and a semiparametric bivariate model.
 ```r
 # development version of this fork
 # install.packages("remotes")
-remotes::install_github("joseagbueno/BGPhazard", ref = "dev_jg")
+remotes::install_github("joseagbueno/BGPhazard")
 
 # upstream / CRAN release
 install.packages("BGPhazard")
@@ -38,6 +38,6 @@ Each model has a simulating function (`GaMRes`, `BeMRes`, `CGaMRes`, `CuMRes`,
 
 ## Documentation
 
-Two Quarto vignettes: `vignette("BGPhazard")` (the univariate models) and
+Two vignettes (pre-rendered; sources in `vignettes-src/`): `vignette("BGPhazard")` (the univariate models) and
 `vignette("bivariate-model-example")`. See `CHANGELOG.md` for what differs
 from the upstream release.
