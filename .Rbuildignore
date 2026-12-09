@@ -5,3 +5,5 @@
 ^MD5$
 ^\.github$
 ^vignettes-src$
+
+^cran-comments\.md$

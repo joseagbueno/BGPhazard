@@ -1,0 +1,40 @@
+## Submission
+
+BGPhazard 2.2.0 (previous CRAN version: 2.1.1). This is a maintenance release:
+bug fixes, modernization of deprecated dependencies, documentation, tests and
+pre-rendered vignettes. No change to the statistical methods.
+
+## Test environments
+
+* Windows 11, R release (local), `R CMD check --as-cran` with the PDF manual
+* GitHub Actions: Ubuntu (R release) and Windows (R release)
+* TODO before submitting: win-builder (R-devel) and rhub
+
+## R CMD check results
+
+0 errors | 0 warnings | 2 notes (local)
+
+* `Authors@R`: converted from the `Author`/`Maintainer` fields (TODO: re-run to
+  confirm this note is gone).
+* README.md / NEWS.md could not be checked because pandoc is not installed on
+  the local machine (CI has pandoc).
+
+## Changes since 2.1.1 (details in NEWS.md)
+
+* Fixed `CGaMRes()`, which could not finish with its defaults; `Tao()` with
+  `type.t = 1`; single-covariate crashes in `CGaMRes()`/`CCuMRes()`; wrong
+  scaling constants in `CCuMRes()` when `covs.x`/`covs.y` are a subset;
+  `new_obs` predictions and `CGaPlotDiag("Lambda")`.
+* Replaced deprecated dplyr/purrr/ggplot2 calls; removed the `readr`
+  dependency.
+* Documentation moved to roxygen (including data sets, with sources); added
+  `inst/CITATION` and `NEWS.md`.
+* New test suite (regression, numerical and fixed-seed golden tests).
+* Vignettes are shipped pre-rendered (static HTML), so they need neither Quarto
+  nor re-running code on the CRAN machines. Sources are in `vignettes-src/`.
+* `CGaMRes()` argument `length` (unused) replaced by `utao`; default
+  `type.t = 3`.
+
+## Downstream dependencies
+
+TODO: check with `revdepcheck` or `tools::package_dependencies(reverse = TRUE)`.
