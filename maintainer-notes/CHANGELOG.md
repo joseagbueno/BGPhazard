@@ -194,7 +194,7 @@ Current suite: 120 expectations, 0 failures, 0 warnings (includes a smoke file, 
 
 ## 7. Repo hygiene
 
-- `.gitignore`: added `agents/` (private notes such as the backlog stay untracked) and `BGPhazard.Rproj`.
+- `.gitignore`: added `BGPhazard.Rproj`. (Notes for the maintainer now live in `maintainer-notes/`, excluded from the CRAN build.)
 - This file lives in the repo root as `CHANGELOG.md` and is listed in `.Rbuildignore`, so it is not shipped in the package (R would try to parse a `NEWS.md` and expects a different format).
 - `core.autocrlf=false` set locally in this repo only; it fixes phantom "modified" files.
 - Tidy-up: `MD5` (CRAN-generated checksums) untracked and ignored; `NAMESPACE` removed from `.gitignore` (it is tracked); CRAN-only fields (`Repository`, `Date/Publication`, `NeedsCompilation`) removed from `DESCRIPTION`; `README.md` rewritten (install, example, pointers to the vignettes).

@@ -1,5 +1,5 @@
 # Regenerate golden.rds. Run from the package root ONLY when a numerical
-# change is intended, and record why in CHANGELOG.md:
+# change is intended, and record why in maintainer-notes/CHANGELOG.md:
 #   Rscript tests/testthat/golden/make-golden.R
 devtools::load_all(quiet = TRUE)
 source("tests/testthat/helper-golden.R")

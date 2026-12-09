@@ -1,9 +1,8 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^data-raw$
-^CHANGELOG\.md$
+^maintainer-notes$
 ^MD5$
 ^\.github$
 ^vignettes-src$
-
 ^cran-comments\.md$
