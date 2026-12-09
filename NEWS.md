@@ -18,4 +18,4 @@
 * Every exported function documents its return value; examples run under `R CMD check`.
 * Added tests (`testthat`), `inst/CITATION` and a new README.
 
-Apart from the fixes above (`Tao()` with `type.t = 1` changes the partition when the longest time is an event; `CCuMRes()` results change for covariate subsets), model code and numerical results are unchanged. See `maintainer-notes/CHANGELOG.md` in the repository for details.
+Apart from the fixes above (`Tao()` with `type.t = 1` changes the partition when the longest time is an event; `CCuMRes()` results change for covariate subsets), model code and numerical results are unchanged. See `maintainer-notes/README.md` in the repository for details.

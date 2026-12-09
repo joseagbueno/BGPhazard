@@ -39,5 +39,5 @@ Each model has a simulating function (`GaMRes`, `BeMRes`, `CGaMRes`, `CuMRes`,
 ## Documentation
 
 Two vignettes (pre-rendered; sources in `vignettes-src/`): `vignette("BGPhazard")` (the univariate models) and
-`vignette("bivariate-model-example")`. See `maintainer-notes/CHANGELOG.md` for what differs
+`vignette("bivariate-model-example")`. See `maintainer-notes/README.md` for what differs
 from the upstream release.
