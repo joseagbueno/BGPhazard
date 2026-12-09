@@ -10,9 +10,9 @@ covariates) and a semiparametric bivariate model.
 ## Installation
 
 ```r
-# development version of this fork
+# development version
 # install.packages("remotes")
-remotes::install_github("joseagbueno/BGPhazard")
+remotes::install_github("EAMI91/BGPhazard")
 
 # upstream / CRAN release
 install.packages("BGPhazard")

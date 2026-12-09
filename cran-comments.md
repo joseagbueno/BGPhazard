@@ -37,4 +37,4 @@ pre-rendered vignettes. No change to the statistical methods.
 
 ## Downstream dependencies
 
-TODO: check with `revdepcheck` or `tools::package_dependencies(reverse = TRUE)`.
+None: the CRAN package database lists no reverse dependencies (checked with `tools::package_dependencies("BGPhazard", reverse = TRUE)`).
