@@ -137,9 +137,12 @@ CuMRes <-
         stop ("Invalid argument: 'c.r' entries must be nonnegative integers.")
       }
     }
-    if (type.c == 1 && sum(abs(c.r)) != (K-1) ) {
+    if (type.c == 1 && sum(abs(c.r)) != 0 ) {
+      # Only warn when the user supplied c.r; the default is silently reset.
+      if (!missing(c.r)) {
+        warning (c("'c.r' redefined as rep(0,", K - 1, ") because type.c = 1."))
+      }
       c.r <- rep(0, K - 1)
-      warning (c("'c.r' redefined as rep(0,", K - 1, ") because type.c = 1."))
     }
     if (type.c == 3 && epsilon < 0) {
       stop ("Invalid argument: 'epsilon' must be nonnegative.")

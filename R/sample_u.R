@@ -14,36 +14,20 @@ log_density_u <- function(u, l_k, l_k1, alpha, beta, c, index) {
 
 # prob_u ------------------------------------------------------------------
 
-# Creates the distribution function for u
+# Creates the distribution function for u: a list with the support `u` and the
+# cumulative probabilities `cdf`
 prob_u <- function(l, l1, alpha, beta, c, index) {
 
-  u <- vector(mode = "numeric", length = 5e2L)
-  acum <- 0
-  j <- 0
-  prob <- 1
-
-  while (j <= 5e2 & prob > 1e-6) {
-    pi_j <- exp(log_density_u(j, l, l1, alpha, beta, c, index))
-    if (is.nan(pi_j)) {
-      break
-      }
-    prueba_acum <- acum + pi_j
-    if (is.infinite(prueba_acum)) {
-      break
-      }
-    if (prueba_acum == 0) {
-      break
-      }
-    acum <- prueba_acum
-    prob <- pi_j / acum
-    u[j + 1] <- pi_j
-    j <- j + 1
+  mode <- if (index == 0) {
+    c * l
+  } else {
+    latent_mode(log(c) + log(c + beta) + log(l) + log(l1), alpha)
   }
+  u <- count_grid(mode)
+  log_p <- log_density_u(u, l, l1, alpha, beta, c, index)
+  p <- exp(log_p - max(log_p))
 
-  u <- u[1:j] / acum
-  prob_fun <- cumsum(u)
-  
-  return(prob_fun)
+  return(list(u = u, cdf = cumsum(p) / sum(p)))
 
 }
 
@@ -54,21 +38,9 @@ prob_u <- function(l, l1, alpha, beta, c, index) {
 sample_u <- function(l, l1, alpha, beta, c, index_indicator) {
 
   distribution <- prob_u(l, l1, alpha, beta, c, index_indicator)
+  unif <- stats::runif(n = 1)
+  index <- min(sum(unif > distribution$cdf) + 1, length(distribution$u))
 
-  if(is.na(distribution[1])) {
-    distribution <- c(1)
-    warning("No distribution for U")
-  }
+  return(distribution$u[index])
 
-  u <- stats::runif(n = 1)
-  index <- 1
-
-  while (u > distribution[index]) {
-    index <- index + 1
-  }
-
-  y <- index - 1
-  
-  return(y)
-  
 }

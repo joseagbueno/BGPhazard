@@ -22,7 +22,8 @@ function(times, delta, type.t, K, utao) {
   }
   if (type.t  ==  3) {
     K.t2 <- ceiling(max(times))
-    tao <- seq(0, K.t2, K.t2 / K)
+    # Not seq(by = K.t2 / K): rounding could leave the last break below max(times)
+    tao <- K.t2 * seq.int(0, K) / K
   }
   return(tao)
 }

@@ -98,3 +98,21 @@ cross_pairs <- function(.x, .y) {
 cbind_cols <- function(l) {
   tibble::as_tibble(do.call(cbind, l), .name_repair = ~paste0("...", seq_along(.x)))
 }
+
+
+# latent_mode / count_grid --------------------------------------------------
+
+# Mode of the latent count u with P(u) proportional to
+# exp(u * lx) / (gamma(u + 1) * gamma(alpha + u))
+latent_mode <- function(lx, alpha) {
+  a <- alpha - 1
+  max(0, (sqrt(a^2 + 4 * exp(lx)) - a) / 2)
+}
+
+# Integers that hold practically all the mass of a count whose mode is `mode`
+# and whose standard deviation is at most about sqrt(mode). A fixed upper limit
+# would truncate u, and bias the hazards downwards, when c * lambda is large.
+count_grid <- function(mode) {
+  half <- 10 * sqrt(mode)
+  seq(max(0, floor(mode - half - 50)), ceiling(mode + half + 100))
+}

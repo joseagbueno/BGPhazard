@@ -174,7 +174,7 @@ BeMRes <-
         sep = "")
     rows <- nrow(PI)
     s <- seq_len(K)
-    S <- tibble::as_tibble(exp(-t(apply(PI, 1, cumsum))), .name_repair = ~paste0("V", seq_along(.x)))
+    S <- tibble::as_tibble(t(apply(1 - PI, 1, cumprod)), .name_repair = ~paste0("V", seq_along(.x)))
     if (printtime) {
       cat(">>> Total processing time (sec.):\n")
       print(procTime <- proc.time() - tInit)

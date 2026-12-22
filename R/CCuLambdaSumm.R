@@ -66,7 +66,7 @@ CCuLambdaSumm<-
       pb <- progress::progress_bar$new(total = length(v$s), format = "[:bar] :percent eta: :eta")
       
       Lambda <- purrr::map2(.x = Lambda, .y =seq_len(nrow(new)),function(a,b){
-        eff <- as.numeric(exp(Theta%*%as.numeric(new[b,])))
+        eff <- as.numeric(exp(Theta%*%as.numeric(new.x[b,])))
         a <- dplyr::mutate(a, dplyr::across(dplyr::everything(), ~.x*eff))
         return(a)
       })

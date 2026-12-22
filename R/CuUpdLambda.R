@@ -7,7 +7,7 @@ CuUpdLambda <-
                                  alpha[K] + u.r[K - 1] + n[K]),
                           scale = c(1 / (beta[1] + c.r[1] + m[1]),
                                  1/(beta[seq_len(K-2) + 1] + c.r[seq_len(K-2)] + c.r[seq_len(K-2) + 1] + m[seq_len(K-2) + 1] * ((seq_len(K-2) + 1) <= z)),
-                                 1 / (beta[K] + c.r[K - 1] + m[K]))
+                                 1 / (beta[K] + c.r[K - 1] + m[K] * (K <= z)))
                        )
     
     lambda.r[abs(lambda.r - 0) < tol] <- 0.000001

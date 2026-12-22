@@ -207,7 +207,7 @@ CCuMRes <-
     tao <- Tao(times, delta, type.t, K, utao)
     
     t.unc <- sort(times[delta == 1])
-    n <- as.integer(table(cut(t.unc,tao)))
+    n <- as.integer(table(cut(t.unc,tao,include.lowest = TRUE)))
     acceptance.c <- 0
     if (type.c %in% c(3,4)) {
       c.r <- rep(5, (K - 1))
@@ -223,7 +223,7 @@ CCuMRes <-
     U <- matrix(NA, nrow = iterations, ncol = K - 1)
     C <- matrix(NA, nrow = iterations, ncol = K - 1)
     Z <- matrix(NA, nrow = iterations, ncol = ind)
-    Delta <- matrix(NA, nrow = iterations, ncol = p)
+    Delta <- matrix(NA, nrow = iterations, ncol = p2)
     k_i <- rep(1, length(times))
     k_i[delta==1] <- as.numeric(cut(times[delta==1],tao,labels = seq_len(length(tao)-1),include.lowest = TRUE,right = TRUE))
     z <- k_i
@@ -236,10 +236,10 @@ CCuMRes <-
       pb$tick()
       u.r <- UpdU(alpha, beta, c.r, lambda.r)
       W <- CCuW(theta, times, K, covs.x, tao, ind)
+      z <- CCuUpdZ(times,tao, lambda.r, W, delta.r, covs.y, k_i)
+      # Exposure given the current z: lambda is conditional on it
       IDW <- purrr::map2(W, .y = z, ~(seq_len(K) <= .y)*.x)
       m <- purrr::reduce(IDW, `+`)
-      
-      z <- CCuUpdZ(times,tao, lambda.r, W, delta.r, covs.y, k_i)
       lambda.r <- UpdLambda(alpha, beta, c.r, u.r, n, m)
       aux.th <- CCuUpdTheta(theta, lambda.r, times, delta, K, covs.x, tao, ind, z, var.theta.str, var.theta.ini, acceptance.th)
       theta <- aux.th[[1]]

@@ -201,7 +201,7 @@ CGaMRes <-
     }
     tao <- Tao(times, delta, type.t, K, utao)
     t.unc <- sort(times[delta==1])
-    n <- as.integer(table(cut(t.unc,tao)))
+    n <- as.integer(table(cut(t.unc,tao,include.lowest = TRUE)))
     if (type.c == 3) {
       c.r <- rep(5, (K - 1))
     }
