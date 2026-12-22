@@ -2,9 +2,13 @@
 
 BGPhazard 2.2.0 (previous CRAN version: 2.1.1). This is a maintenance release:
 bug fixes, modernization of deprecated dependencies, documentation, tests and
-pre-rendered vignettes. No change to the statistical methods.
+pre-rendered vignettes. The models are the same; some
+estimates change because of the bug fixes listed below.
 
 ## Test environments
+
+TODO before submitting: repeat all of these, the last run (2026-12-09) predates
+the latest bug fixes.
 
 * Windows 11, R release (local), `R CMD check --as-cran` with the PDF manual
 * GitHub Actions: Ubuntu (R release) and Windows (R release)
@@ -24,6 +28,10 @@ pre-rendered vignettes. No change to the statistical methods.
   `type.t = 1`; single-covariate crashes in `CGaMRes()`/`CCuMRes()`; wrong
   scaling constants in `CCuMRes()` when `covs.x`/`covs.y` are a subset;
   `new_obs` predictions and `CGaPlotDiag("Lambda")`.
+* Fixed bugs that gave wrong estimates without a warning: survival function in
+  `BeMRes()`; truncated latent variables in the gamma models and `BSBHaz()`;
+  cure threshold handling in `CuMRes()`/`CCuMRes()`; events lost at the ends of
+  the time partition.
 * Replaced deprecated dplyr/purrr/ggplot2 calls; removed the `readr`
   dependency.
 * Documentation moved to roxygen (including data sets, with sources); added
